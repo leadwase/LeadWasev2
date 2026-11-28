@@ -209,10 +209,18 @@
       modal.querySelector('#fpay-retry').onclick = screenMethods;
     }
 
+    function isValidLocalPhone(phone) {
+      let d = String(phone || '').replace(/\D/g, '');
+      if (d.startsWith('229')) d = d.slice(3);
+      if (d.length === 9 && !d.startsWith('0')) d = '0' + d;
+      return /^0\d{9}$/.test(d);
+    }
+
     async function submitMomo() {
       const phone = modal.querySelector('#fpay-phone').value.trim();
       if (!state.network) return screenMomo('Choisissez un réseau mobile money.');
       if (!phone) return screenMomo('Entrez votre numéro de téléphone.');
+      if (!isValidLocalPhone(phone)) return screenMomo('Numéro invalide. Utilisez le format à 10 chiffres (ex : 0166000000).');
       state.phoneNumber = phone;
       const btn = modal.querySelector('#fpay-submit-momo');
       btn.disabled = true; btn.textContent = 'Envoi en cours...';
@@ -258,6 +266,7 @@
       const city  = modal.querySelector('#fpay-card-city').value.trim();
       const zip   = modal.querySelector('#fpay-card-zip').value.trim();
       if (!email || !phone) return screenCard('Email et téléphone requis.');
+      if (!isValidLocalPhone(phone)) return screenCard('Numéro invalide. Utilisez le format à 10 chiffres (ex : 0166000000).');
       const btn = modal.querySelector('#fpay-submit-card');
       btn.disabled = true; btn.textContent = 'Redirection...';
       try {

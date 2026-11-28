@@ -18,6 +18,7 @@ import {
   verifyWebhookSignature, isSuccessStatus, isFailureStatus,
   MOMO_NETWORKS, initiateMomo, initiateCard,
   confirmCorisOtp, confirmBmoOtp, cancelBmo,
+  isValidBeninPhone,
 } from '../../lib/feexpay.js';
 import { finalizePayment } from '../../lib/paymentCompletion.js';
 
@@ -114,12 +115,16 @@ async function actionInitiate(req, res) {
     if (!phoneNumber || !body.email) {
       return res.status(400).json({ success: false, error: 'Téléphone et email requis pour le paiement par carte' });
     }
+    if (!isValidBeninPhone(phoneNumber)) {
+      return res.status(400).json({ success: false, error: 'Numéro invalide. Utilisez le format à 10 chiffres (ex : 0166000000).' });
+    }
     const result = await initiateCard({
       amount: pay.amount, firstName, lastName,
       email: String(body.email).trim(), phoneNumber,
       city: body.city, zip: body.zip, country: body.country,
       description, callbackInfo: paymentId,
     });
+    if (!result.ok || !result.paymentUrl) console.error('[payment/initiate:card] FeexPay a refusé la demande', JSON.stringify(result.raw));
     if (!result.ok || !result.paymentUrl) {
       await payRef.update({ status: 'gateway_error', gatewayResponse: JSON.stringify(result.raw).slice(0, 500), updatedAt: new Date() });
       await propagateGatewayError(pay);
@@ -137,6 +142,9 @@ async function actionInitiate(req, res) {
   const cfg = MOMO_NETWORKS[network];
   if (!cfg) return res.status(400).json({ success: false, error: 'Réseau mobile money invalide' });
   if (!phoneNumber) return res.status(400).json({ success: false, error: 'Numéro de téléphone requis' });
+  if (!isValidBeninPhone(phoneNumber)) {
+    return res.status(400).json({ success: false, error: 'Numéro invalide. Utilisez le format à 10 chiffres (ex : 0166000000).' });
+  }
   if (pay.amount < cfg.minAmount) {
     return res.status(400).json({ success: false, error: `Montant minimum pour ${cfg.label} : ${cfg.minAmount} XOF` });
   }
@@ -145,6 +153,7 @@ async function actionInitiate(req, res) {
     network, phoneNumber, amount: pay.amount, firstName, lastName, description,
     callbackInfo: paymentId,
   });
+  if (!result.ok) console.error('[payment/initiate:momo] FeexPay a refusé la demande', network, JSON.stringify(result.raw));
 
   await payRef.update({
     method: 'momo', network,
