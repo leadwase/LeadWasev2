@@ -8,136 +8,113 @@
 <meta name="description" content="Commandez votre carte LeadWase NFC, activez votre profil digital et développez votre réseau professionnel.">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/plans.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
 <style>
-  .sec-eyebrow, .sec-eyebrow::before, .sec-eyebrow::after {
-    display: block!important;
-    content: none!important;
-    text-align: center!important;
-    width: 100%!important;
-  }
-  .sec-eyebrow::before, .sec-eyebrow::after {
-    display: none!important;
-  }
-  .sec-h2, .sec-sub {
-    text-align: center!important;
-    display: block!important;
-    width: 100%!important;
-  }
-.hero{display:grid;grid-template-columns:1fr 1fr;/*min-height:calc(100vh - 64px);*/overflow:hidden}
-.hero-left{background:var(--black);padding:80px 64px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
-.hero-left::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--green),var(--green3))}
-.hero-eyebrow{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--green3);margin-bottom:28px;display:flex;align-items:center;gap:10px}
-.hero-h1{font-size:clamp(40px,5.5vw,72px);font-weight:bold;line-height:1.04;letter-spacing:-1px;color:var(--white);margin-bottom:28px}
-.hero-h1 em{color:var(--green3);}
-.hero-p{font-size:18px;color:var(--gray4);line-height:1.8;max-width:440px;margin-bottom:48px;}
-.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
-.hero-right{background:var(--off);display:flex;align-items:center;justify-content:center;padding:60px 48px}
-.hero-img-wrap{width:360px;max-width:100%;border-radius:4px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.06)}
-.hero-img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
-.c-accent{width:26px;height:3px;background:var(--green3);margin-bottom:16px}
-.c-name{font-size:18px;font-weight:bold;color:var(--white);margin-bottom:3px}
-.c-title{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--gray3);margin-bottom:16px}
-.c-footer{display:flex;justify-content:space-between;align-items:flex-end}
-.c-id{font-size:10px;color:var(--gray2);font-family:'Courier New',monospace;letter-spacing:1.5px}
-.c-brand{font-size:12px;font-weight:bold;color:var(--green3);letter-spacing:1px;text-transform:uppercase}
+/* ── Page d'accueil : système typographique propre (n'affecte aucune autre page) ── */
+:root{
+  --display:'Fraunces',var(--serif);
+  --sans:'Figtree',Arial,sans-serif;
+}
+body{font-family:var(--sans)}
+h1,h2,h3{font-family:var(--display)}
 
-/* ── Brands strip (remplace stats-bar) ───────── */
-.brands-strip{
-  background:var(--black);
-  border-top:1px solid rgba(255,255,255,.06);
-  border-bottom:1px solid rgba(255,255,255,.06);
-  padding:20px 48px;
-  display:flex;align-items:center;gap:0;
-  overflow:hidden;
-}
-.brands-label{
-  font-size:10px;letter-spacing:2px;text-transform:uppercase;
-  color:rgba(255,255,255,.25);white-space:nowrap;
-  margin-right:32px;flex-shrink:0;
-  border-right:1px solid rgba(255,255,255,.08);
-  padding-right:32px;
-}
-.brands-track{
-  display:flex;align-items:center;gap:44px;
-  overflow:hidden;
-  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
-}
-.brands-inner{
-  display:flex;align-items:center;gap:44px;
-  white-space:nowrap;
-  animation:scroll-brands 18s linear infinite;
-  flex-shrink:0;
-}
-@keyframes scroll-brands{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.brand-name{
-  font-size:20px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;
-  color:rgba(255,255,255,.3);
-  transition:color .2s;cursor:default;
-  user-select:none;
-}
-.brand-name:hover{color:rgba(255,255,255,.65)}
-/* séparateur point entre chaque marque */
-.brand-sep{
-  width:4px;height:4px;border-radius:50%;
-  background:rgba(255,255,255,.12);flex-shrink:0
-}
+/* L'eyebrow générique (label CAPS au-dessus de chaque titre) est désactivé sur cette page :
+   chaque section porte son propre titre, sans étiquette redondante. */
+.sec-eyebrow{display:none!important}
+.sec-h2{font-family:var(--display);font-weight:700;text-align:left;width:auto;letter-spacing:-.01em}
+.sec-sub{font-family:var(--sans);text-align:left;width:auto;max-width:560px}
 
-/* ── Sections ────────────────────────────────── */
-.products-wrap{display:flex;justify-content:center}
-.products-grid{display:grid;grid-template-columns:repeat(2,380px);gap:28px}
-.product-card{background:var(--white);border:1px solid var(--gray5);padding:40px;position:relative;transition:all .25s}
-.product-card:hover{border-color:var(--green);box-shadow:0 12px 40px rgba(26,122,60,.08)}
-.product-card.featured{border:2px solid var(--green);background:var(--green-pale)}
-.featured-badge{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);background:var(--green);color:var(--white);font-size:10px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;padding:4px 14px;white-space:nowrap}
-.p-type{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:8px}
-.p-name{font-size:25px;font-weight:bold;color:var(--black);margin-bottom:8px}
-.p-desc{font-size:20px;color:var(--gray2);line-height:1.7;margin-bottom:18px;}
-.p-price{font-size:44px;font-weight:bold;color:var(--black);margin-bottom:4px;line-height:1}
-.p-price span{font-size:16px;font-weight:normal;color:var(--gray3)}
-.p-features{list-style:none;margin:18px 0 26px;border-top:1px solid var(--gray5);padding-top:16px}
-.p-features li{font-size:20px;color:var(--gray2);padding:6px 0;border-bottom:1px dotted var(--gray5);display:flex;align-items:center;gap:8px}
-.p-features li::before{content:'✓';color:var(--green);font-weight:bold;font-size:16px;flex-shrink:0}
-.steps-row{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(255,255,255,.08)}
-.step-block{padding:48px 36px;border-right:1px solid rgba(255,255,255,.08);position:relative}
-.step-block:last-child{border-right:none}
-.step-number{font-size:74px;font-weight:bold;color:rgba(255,255,255,.04);line-height:1;position:absolute;top:20px;right:20px}
-.step-icon{width:44px;height:44px;border:1px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:16px}
-.step-title{font-size:20px;font-weight:bold;color:var(--white);margin-bottom:10px}
-.step-desc{font-size:20px;color:var(--gray3);line-height:1.8;}
-.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.testi-card{background:var(--white);border:1px solid var(--gray5);padding:32px;transition:border-color .2s}
-.testi-card:hover{border-color:var(--green)}
-.testi-quote{font-size:20px;color:var(--gray2);line-height:1.8;margin-bottom:16px;border-left:2px solid var(--green);padding-left:14px}
-.testi-author{font-size:14px;font-weight:bold;color:var(--black);text-transform:uppercase;letter-spacing:1px}
-.testi-role{font-size:13px;color:var(--gray3);margin-top:2px}
-.faq-list{max-width:720px;margin:0 auto}
-.faq-item{border-bottom:1px solid var(--gray5);padding:22px 0;cursor:pointer}
-.faq-q{font-size:18px;font-weight:bold;color:var(--black);display:flex;justify-content:space-between;align-items:center}
-.faq-ico{color:var(--green);font-size:23px;transition:transform .2s;flex-shrink:0}
-.faq-a{font-size:16px;color:var(--gray2);line-height:1.8;margin-top:12px;display:none}
-.faq-item.open .faq-a{display:block}
-.faq-item.open .faq-ico{transform:rotate(45deg)}
-
-/* sec-eyebrow sans tirets */
-.sec-eyebrow{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--green);margin-bottom:16px;display:block!important;text-align:center!important;gap:0!important}
-.sec-eyebrow::before,.sec-eyebrow::after{display:none!important;content:none!important}
-
+/* ── Hero ─────────────────────────────────────── */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;background:var(--black);overflow:hidden;position:relative}
+.hero-left{padding:120px 64px 100px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.hero-kicker{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--green3);margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.hero-kicker::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green3);flex-shrink:0}
+.hero-h1{font-family:var(--display);font-size:clamp(42px,5.6vw,74px);font-weight:600;line-height:1.02;letter-spacing:-.02em;color:var(--white);margin-bottom:30px}
+.hero-h1 em{font-style:italic;font-weight:500;color:var(--green3)}
+.hero-p{font-family:var(--sans);font-size:18px;color:var(--gray4);line-height:1.65;max-width:460px;margin-bottom:40px}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.hero-actions .btn-green,.hero-actions .btn-outline-white{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:16px;border-radius:3px}
+.hero-link{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--gray4);display:inline-flex;align-items:center;gap:6px;transition:color .2s}
+.hero-link:hover{color:var(--white)}
+.hero-right{position:relative;display:flex;align-items:center;justify-content:center;padding:48px}
+.hero-right::before{content:'';position:absolute;width:560px;height:560px;max-width:140%;max-height:140%;border-radius:50%;background:radial-gradient(circle,rgba(45,197,106,.16),transparent 68%)}
+.hero-card-wrap{position:relative;width:420px;max-width:100%;transform:rotate(-4deg)}
+.hero-card-img{display:block;width:100%;border-radius:18px;box-shadow:0 50px 90px rgba(0,0,0,.55)}
 @media(max-width:900px){
-  .hero{grid-template-columns:1fr}.hero-right{display:none}.hero-left{padding:60px 24px}
-  .brands-strip{padding:16px 20px}
-  .brands-label{display:none}
-  .products-grid{grid-template-columns:1fr}
-  .steps-row,.testi-grid{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr}
+  .hero-left{padding:72px 24px 48px}
+  .hero-right{display:none}
 }
+
+/* ── Bande de repères concrets (remplace le défilement de logos) ── */
+.trust-strip{background:var(--black2);border-top:1px solid rgba(255,255,255,.06);padding:26px 56px}
+.trust-row{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:28px 48px;justify-content:center}
+.trust-item{font-family:var(--sans);font-size:15px;color:var(--gray4);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.trust-item::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green3);flex-shrink:0}
+@media(max-width:900px){.trust-strip{padding:20px 20px}.trust-row{gap:14px 28px}.trust-item{font-size:13px}}
+
+/* ── Nos cartes : une offre principale + une secondaire ──────────── */
+.offer-wrap{max-width:1040px;margin:0 auto}
+.offer-main{background:var(--white);border:1px solid var(--gray5);border-radius:10px;padding:48px;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;margin-bottom:20px}
+.offer-badge{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:700;color:var(--green);background:var(--green-light);padding:5px 12px;border-radius:20px;margin-bottom:18px}
+.offer-name{font-family:var(--display);font-size:32px;font-weight:600;color:var(--black);margin-bottom:10px}
+.offer-desc{font-family:var(--sans);font-size:16px;color:var(--gray2);line-height:1.65;margin-bottom:26px;max-width:420px}
+.offer-feats{list-style:none;margin-bottom:0}
+.offer-feats li{font-family:var(--sans);font-size:15px;color:var(--gray2);padding:8px 0;display:flex;align-items:center;gap:10px}
+.offer-feats li::before{content:'✓';color:var(--green);font-weight:bold;flex-shrink:0}
+.offer-side{text-align:center;padding:32px;background:var(--off);border-radius:8px}
+.offer-price{font-family:var(--display);font-size:46px;font-weight:600;color:var(--black);line-height:1}
+.offer-price span{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--gray3);display:block;margin-top:4px}
+.offer-side .btn-green{display:block;margin-top:22px;text-align:center;font-family:var(--sans);text-transform:none;letter-spacing:0;border-radius:4px}
+.offer-b2b{background:var(--black);border-radius:10px;padding:32px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.offer-b2b-text b{font-family:var(--display);font-size:20px;font-weight:600;color:var(--white);display:block;margin-bottom:4px}
+.offer-b2b-text span{font-family:var(--sans);font-size:15px;color:var(--gray3)}
+.offer-b2b .btn-outline-white{font-family:var(--sans);text-transform:none;letter-spacing:0;border-radius:4px;flex-shrink:0}
+@media(max-width:760px){
+  .offer-main{grid-template-columns:1fr;padding:32px 24px}
+  .offer-b2b{flex-direction:column;align-items:flex-start;text-align:left}
+}
+
+/* ── Votre profil, partout ──────────────────────── */
+.split-text h2{font-family:var(--display);font-weight:600}
+.split-list li{font-family:var(--sans);font-size:16px}
+.split-text p{font-family:var(--sans)}
+.split-text .btn-green{font-family:var(--sans);text-transform:none;letter-spacing:0;border-radius:4px}
+
+/* ── Comment ça marche ──────────────────────────── */
+.flow-row{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative}
+.flow-step{padding:0 32px;position:relative}
+.flow-step:not(:last-child)::after{content:'';position:absolute;top:26px;right:-6px;width:12px;height:1px;background:rgba(255,255,255,.2)}
+.flow-num{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:19px;font-weight:600;color:var(--green3);margin-bottom:22px}
+.flow-title{font-family:var(--display);font-size:21px;font-weight:600;color:var(--white);margin-bottom:10px}
+.flow-desc{font-family:var(--sans);font-size:15px;color:var(--gray3);line-height:1.7}
 @media(max-width:900px){
-  .hero{background:var(--white)}
-  .hero-left{background:var(--white)}
-  .hero-left::before{display:none}
-  .hero-h1{color:var(--black)}
-  .hero-p{color:var(--gray2)}
-  .hero-eyebrow{color:var(--green)}
+  .flow-row{grid-template-columns:1fr;gap:36px}
+  .flow-step:not(:last-child)::after{display:none}
+  .flow-step{padding:0}
 }
+
+/* ── Clients réels ───────────────────────────────── */
+.proof-intro{text-align:left;max-width:560px;margin-bottom:44px}
+.proof-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.proof-card{border-radius:10px;overflow:hidden;background:var(--off)}
+.proof-photo{aspect-ratio:4/5;overflow:hidden}
+.proof-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.proof-cap{padding:16px 18px;font-family:var(--sans);font-size:14px;font-weight:600;color:var(--black)}
+@media(max-width:860px){.proof-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.proof-grid{grid-template-columns:1fr;max-width:360px}}
+
+/* ── Tarifs : intro resserrée ─────────────────────── */
+.pricing-intro{text-align:left;max-width:560px;margin-bottom:8px}
+
+/* ── FAQ ──────────────────────────────────────────── */
+.faq-list .faq-q{font-family:var(--sans)}
+.faq-list .faq-a{font-family:var(--sans)}
+
+/* ── Titres de section génériques (hors hero) ─────── */
+.sec-h2{font-size:clamp(28px,3.2vw,40px)}
 </style>
 </head>
 <body>
@@ -145,52 +122,39 @@
 
 <div class="hero">
   <div class="hero-left">
-    <div class="hero-eyebrow">Partagez vos infos en un instant.</div>
-    <h1 class="hero-h1">Partagez vos <br><em>infos</em><br>en un instant.</h1>
-    <p class="hero-p">LeadWase vous permet de partager vos informations via NFC ou QR Code. Simple, rapide et sans friction.</p>
+    <div class="hero-kicker">Carte NFC + profil digital</div>
+    <h1 class="hero-h1">Partagez vos infos<br>en <em>un instant</em>.</h1>
+    <p class="hero-p">Un contact NFC ou un scan de QR code suffit pour transmettre votre profil professionnel complet — sans application à installer, sans carte à réimprimer.</p>
     <div class="hero-actions">
-      <a class="btn-green" href="commander.html">Commander <data data-price="classic">25 500</data> FCFA</a>
-      <a class="btn-outline-white" href="#nos-cartes">Nos cartes →</a>
+      <a class="btn-green" href="commander.html">Commander — <data data-price="classic">25 500</data> FCFA</a>
+      <a class="hero-link" href="#comment-ca-marche">Voir comment ça marche</a>
     </div>
   </div>
   <div class="hero-right">
-    <div class="hero-img-wrap">
-      <img src="/images/profil-slide-01.jpg" alt="Profil LeadWase" class="hero-img">
+    <div class="hero-card-wrap">
+      <img src="/images/video-poster.jpg" alt="Carte LeadWase NFC" class="hero-card-img">
     </div>
   </div>
 </div>
 
-<!-- ── Brands strip ─────────────────────────── -->
-<div class="brands-strip">
-  <div class="brands-label">Utilisé par des professionnels de</div>
-  <div class="brands-track">
-    <!-- Dupliqué pour scroll infini fluide -->
-    <div class="brands-inner">
-      <span class="brand-name">Nestlé</span><span class="brand-sep"></span>
-      <span class="brand-name">L'Oréal</span><span class="brand-sep"></span>
-      <span class="brand-name">Marriott</span><span class="brand-sep"></span>
-      <span class="brand-name">Total</span><span class="brand-sep"></span>
-      <span class="brand-name">Orange</span><span class="brand-sep"></span>
-      <span class="brand-name">Nestlé</span><span class="brand-sep"></span>
-      <span class="brand-name">L'Oréal</span><span class="brand-sep"></span>
-      <span class="brand-name">Marriott</span><span class="brand-sep"></span>
-      <span class="brand-name">Total</span><span class="brand-sep"></span>
-      <span class="brand-name">Orange</span><span class="brand-sep"></span>
-    </div>
+<!-- ── Repères concrets (remplace la bande de logos) ─────────────────── -->
+<div class="trust-strip">
+  <div class="trust-row">
+    <span class="trust-item">Livraison en 48h</span>
+    <span class="trust-item">Activation immédiate du profil</span>
+    <span class="trust-item">Paiement Mobile Money &amp; carte bancaire</span>
+    <span class="trust-item">Carte physique + profil digital inclus</span>
   </div>
 </div>
-
 
 <section class="sec sec-off" id="video-demo">
   <div class="split-row reverse">
     <div class="split-text">
-      <div class="sec-eyebrow">Voir LeadWase en action</div>
       <h2>Découvrez la carte en 60 secondes</h2>
       <p>Un simple contact NFC ou un scan de QR code suffit pour partager votre profil professionnel. Regardez comment vos futurs contacts découvrent votre carte LeadWase.</p>
       <a class="btn-outline" href="commander.html">Commander maintenant</a>
     </div>
     <div class="split-media">
-      <!-- TODO: remplacer par une vraie vidéo (ex: public/videos/demo-leadwase.mp4) -->
       <div class="video-frame">
       <video
         autoplay
@@ -209,44 +173,37 @@
 </section>
 
 <section id="nos-cartes" class="sec sec-white">
-  <div class="sec-eyebrow">Nos cartes</div>
-  <h2 class="sec-h2">Choisissez votre carte</h2>
-  <p class="sec-sub" style="text-align:center">Deux formats adaptés à vos besoins, livrés avec vos accès à la plateforme.</p>
-  <div class="products-wrap">
-    <div class="products-grid">
-      <div class="product-card featured">
-        <div class="featured-badge">Populaire</div>
-        <div class="p-type">Carte Classique</div>
-        <div class="p-name">Carte Individuelle</div>
-        <p class="p-desc">Pour les professionnels indépendants et freelances. Comprend votre profil digital complet.</p>
-        <div class="p-price"><data data-price="classic">25 500</data> <span>FCFA</span></div>
-        <ul class="p-features">
+  <h2 class="sec-h2" style="text-align:center;margin:0 auto 12px">Choisissez votre carte</h2>
+  <p class="sec-sub" style="text-align:center;margin:0 auto 48px">Deux formats adaptés à vos besoins, livrés avec vos accès à la plateforme.</p>
+
+  <div class="offer-wrap">
+    <div class="offer-main">
+      <div>
+        <div class="offer-badge">La plus commandée</div>
+        <div class="offer-name">Carte Individuelle</div>
+        <p class="offer-desc">Pour les professionnels indépendants et freelances. Comprend votre profil digital complet, prêt à partager dès réception.</p>
+        <ul class="offer-feats">
           <li>Profil digital personnalisé</li>
-          <li>Identifiant + mot de passe</li>
+          <li>Identifiant et mot de passe inclus</li>
           <li>Fonctionnalités Free incluses</li>
           <li>Livraison sous 48h</li>
         </ul>
-        <a class="btn-green" href="commander.html" style="width:100%;text-align:center;display:block">Commander maintenant</a>
       </div>
-      <div class="product-card">
-        <div class="p-type">Carte B2B</div>
-        <div class="p-name">Carte Entreprise</div>
-        <p class="p-desc">Pour les équipes et entreprises. Design entièrement personnalisé avec votre charte graphique.</p>
-        <div class="p-price" style="font-size:30px">Sur <span style="font-size:18px">devis</span></div>
-        <ul class="p-features">
-          <li>Design 100% personnalisé</li>
-          <li>Commande en volume</li>
-          <li>Formulaire de contact</li>
-          <li>Support dédié</li>
-        </ul>
-        <a class="btn-outline" href="commander.html?type=b2b" style="width:100%;text-align:center;display:block">Demander un devis</a>
+      <div class="offer-side">
+        <div class="offer-price"><data data-price="classic">25 500</data><span>FCFA, paiement unique</span></div>
+        <a class="btn-green" href="commander.html">Commander maintenant</a>
       </div>
+    </div>
+
+    <div class="offer-b2b">
+      <div class="offer-b2b-text">
+        <b>Des cartes pour toute votre équipe ?</b>
+        <span>Design personnalisé à votre charte graphique, commande en volume, support dédié.</span>
+      </div>
+      <a class="btn-outline-white" href="commander.html?type=b2b">Demander un devis</a>
     </div>
   </div>
 </section>
-
-
-
 
 <section class="sec sec-off">
   <div class="split-row">
@@ -262,7 +219,6 @@
       </div>
     </div>
     <div class="split-text">
-      <div class="sec-eyebrow">Votre profil, partout</div>
       <h2>Un profil digital qui vous ressemble</h2>
       <p>Personnalisez votre profil LeadWase avec vos informations, vos réseaux sociaux et votre photo. Partagez-le en un instant via NFC ou QR code, sans jamais ressortir de carte papier.</p>
       <ul class="split-list">
@@ -276,46 +232,39 @@
 </section>
 
 <section id="comment-ca-marche" class="sec sec-black">
-  <div style="text-align:center;margin-bottom:52px">
-    <div class="sec-eyebrow" style="color:var(--green3)">Simple &amp; Rapide</div>
-    <h2 class="sec-h2">Comment ça marche ?</h2>
-  </div>
-  <div class="steps-row">
-    <div class="step-block"><div class="step-number">01</div><div class="step-icon">🛒</div><div class="step-title">Commandez votre carte</div><p class="step-desc">Choisissez votre type de carte et remplissez le formulaire. Paiement sécurisé via Mobile Money.</p></div>
-    <div class="step-block"><div class="step-number">02</div><div class="step-icon">📬</div><div class="step-title">Recevez votre carte</div><p class="step-desc">Livraison sous 48h avec votre identifiant unique (LW-XXXXX) et votre mot de passe de connexion.</p></div>
-    <div class="step-block"><div class="step-number">03</div><div class="step-icon">✨</div><div class="step-title">Activez votre profil</div><p class="step-desc">Connectez-vous, personnalisez votre profil et partagez votre carte NFC ou QR code.</p></div>
+  <h2 class="sec-h2" style="text-align:center;color:var(--white);margin:0 auto 52px">Comment ça marche</h2>
+  <div class="flow-row">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-title">Commandez votre carte</div><p class="flow-desc">Choisissez votre type de carte et remplissez le formulaire. Paiement sécurisé via Mobile Money ou carte bancaire.</p></div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-title">Recevez votre carte</div><p class="flow-desc">Livraison sous 48h avec votre identifiant unique (LW-XXXXX) et votre mot de passe de connexion.</p></div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-title">Activez votre profil</div><p class="flow-desc">Connectez-vous, personnalisez votre profil et partagez votre carte par NFC ou QR code.</p></div>
   </div>
 </section>
-
-
 
 <section class="sec sec-white">
-  <div class="sec-eyebrow">Clients satisfaits</div>
-  <h2 class="sec-h2">Ils ont adopté LeadWase</h2>
-  <p class="sec-sub" style="margin-bottom:40px;text-align:center">Quelques instants partagés avec nos clients, partout en Afrique de l'Ouest.</p>
-  <div class="clients-grid">
-    <div class="client-photo"><img src="/images/temoignage-01.jpg" alt="Client satisfait LeadWase" loading="lazy"></div>
-    <div class="client-photo"><img src="/images/temoignage-02.jpg" alt="Client satisfait LeadWase" loading="lazy"></div>
-    <div class="client-photo"><img src="/images/temoignage-03.jpg" alt="Client satisfait LeadWase" loading="lazy"></div>
+  <div class="proof-intro">
+    <h2 class="sec-h2">Des clients qui nous font confiance</h2>
+    <p class="sec-sub">Quelques moments partagés avec les premiers professionnels et commerces qui utilisent LeadWase au quotidien.</p>
   </div>
-</section>
-
-<section class="sec sec-off">
-  <div class="sec-eyebrow">Ils nous font confiance</div>
-  <h2 class="sec-h2">Ce que disent nos clients</h2>
-  <p class="sec-sub" style="margin-bottom:40px;text-align:center">Des professionnels de toute l'Afrique de l'Ouest font confiance à LeadWase.</p>
-  <div class="testi-grid">
-    <div class="testi-card"><div class="testi-quote">« LeadWase a transformé ma manière de réseauter. Mon profil digital est devenu mon meilleur outil commercial. »</div><div class="testi-author">Ama Serwaa</div><div class="testi-role">Consultante en stratégie, Accra</div></div>
-    <div class="testi-card"><div class="testi-quote">« La livraison en 48h et l'activation immédiate m'ont vraiment impressionné. Très professionnel. »</div><div class="testi-author">Boubacar Diallo</div><div class="testi-role">Directeur Général, Dakar</div></div>
-    <div class="testi-card"><div class="testi-quote">« Depuis l'offre Business, le CRM intégré m'a permis de conclure plus de deals. »</div><div class="testi-author">Fatou Camara</div><div class="testi-role">Entrepreneur, Abidjan</div></div>
+  <div class="proof-grid">
+    <div class="proof-card">
+      <div class="proof-photo"><img src="/images/temoignage-02.jpg" alt="Cliente LeadWase devant l'institut de beauté Zen Essence" loading="lazy"></div>
+      <div class="proof-cap">Institut de beauté Zen Essence</div>
+    </div>
+    <div class="proof-card">
+      <div class="proof-photo"><img src="/images/temoignage-03.jpg" alt="Remise d'une carte LeadWase aux Résidences Emefa" loading="lazy"></div>
+      <div class="proof-cap">Remise de carte — Les Résidences Emefa</div>
+    </div>
+    <div class="proof-card">
+      <div class="proof-photo"><img src="/images/temoignage-01.jpg" alt="Béni Tossou, Podlab Media" loading="lazy"></div>
+      <div class="proof-cap">Béni Tossou — Podlab Media</div>
+    </div>
   </div>
 </section>
 
 <section id="offres" class="sec sec-off" style="padding-top:72px">
-  <div style="text-align:center;margin-bottom:8px">
-    <div class="sec-eyebrow">Nos tarifs</div>
-    <h2 class="sec-h2">Choisissez votre offre</h2>
-    <p class="sec-sub" style="text-align:center">Débloquez instantanément les fonctionnalités dès confirmation du paiement. Sans engagement.</p>
+  <div class="pricing-intro" style="margin-left:auto;margin-right:auto;text-align:center;max-width:560px">
+    <h2 class="sec-h2" style="text-align:center">Choisissez votre offre</h2>
+    <p class="sec-sub" style="text-align:center;margin:0 auto">Débloquez instantanément les fonctionnalités dès confirmation du paiement. Sans engagement.</p>
   </div>
 
   <div class="plans-grid" style="background:transparent">
@@ -358,7 +307,7 @@
         <li><span class="ck">✓</span>Support prioritaire</li>
         <li><span class="ck">✗</span>Localisation</li>
       </ul>
-      <a class="plan-btn filled" href="offres.html" style="text-align:center;display:block">Passer au Pro →</a>
+      <a class="plan-btn filled" href="offres.html" style="text-align:center;display:block">Passer au Pro</a>
     </div>
     <div class="plan-col">
       <div class="plan-name">Business</div>
@@ -379,7 +328,7 @@
         <li><span class="ck">✓</span>Localisation</li>
         <li><span class="ck">✓</span>Support prioritaire</li>
       </ul>
-      <a class="plan-btn outline" href="offres.html" style="text-align:center;display:block">Choisir Business →</a>
+      <a class="plan-btn outline" href="offres.html" style="text-align:center;display:block">Choisir Business</a>
     </div>
   </div>
 
@@ -418,7 +367,6 @@
 
 <section class="sec sec-white">
   <div style="text-align:center;margin-bottom:48px">
-    <div class="sec-eyebrow">Foire aux questions</div>
     <h2 class="sec-h2">Questions fréquentes</h2>
   </div>
   <div class="faq-list">
@@ -435,6 +383,10 @@
 <script type="module" src="js/include-layout.js"></script>
 <script type="module">
 document.querySelectorAll('.faq-item').forEach(el => el.addEventListener('click', () => el.classList.toggle('open')));
+
+// La page d'accueil affiche toujours la même grille de 3 offres (contrairement à offres.html,
+// qui attend de connaître le type de compte avant de choisir entre offres individuelles et B2B).
+document.documentElement.classList.add('plans-ready');
 
 // Slider "Votre profil, partout" — défilement automatique, responsive
 (function initProfilSlider() {
