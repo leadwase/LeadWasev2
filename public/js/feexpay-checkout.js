@@ -166,7 +166,7 @@
       `);
       modal.querySelector('#fpay-submit-otp').onclick = submitOtp;
       modal.querySelector('#fpay-cancel-otp').onclick = async () => {
-        try { await fetch('/api/payments/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paymentId: state.paymentId }) }); } catch {}
+        try { await fetch('/api/webhook/payment?action=cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paymentId: state.paymentId }) }); } catch {}
         screenMomo();
       };
     }
@@ -217,7 +217,7 @@
       const btn = modal.querySelector('#fpay-submit-momo');
       btn.disabled = true; btn.textContent = 'Envoi en cours...';
       try {
-        const r = await fetch('/api/payments/initiate', {
+        const r = await fetch('/api/webhook/payment?action=initiate', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ paymentId: state.paymentId, method: 'momo', network: state.network, phoneNumber: phone }),
         });
@@ -238,7 +238,7 @@
       const btn = modal.querySelector('#fpay-submit-otp');
       btn.disabled = true; btn.textContent = 'Vérification...';
       try {
-        const r = await fetch('/api/payments/confirm-otp', {
+        const r = await fetch('/api/webhook/payment?action=confirm-otp', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ paymentId: state.paymentId, otp }),
         });
@@ -261,7 +261,7 @@
       const btn = modal.querySelector('#fpay-submit-card');
       btn.disabled = true; btn.textContent = 'Redirection...';
       try {
-        const r = await fetch('/api/payments/initiate', {
+        const r = await fetch('/api/webhook/payment?action=initiate', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ paymentId: state.paymentId, method: 'card', phoneNumber: phone, email, city, zip, country: 'BJ' }),
         });
@@ -277,7 +277,7 @@
       state.pollStart = Date.now();
       state.pollTimer = setInterval(async () => {
         try {
-          const r = await fetch(`/api/payments/status?paymentId=${encodeURIComponent(state.paymentId)}`);
+          const r = await fetch(`/api/webhook/payment?action=status&paymentId=${encodeURIComponent(state.paymentId)}`);
           const d = await r.json();
           if (!d.success) return;
           if (d.status === 'success') return screenSuccess();

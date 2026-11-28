@@ -749,7 +749,7 @@ async function buyExtraCard(req, res, leadwaseId) {
   await orderRef.update({ paymentId: payRef.id });
 
   // Le paiement proprement dit (choix Mobile Money / carte) se fait ensuite
-  // côté client via POST /api/payments/initiate avec ce paymentId.
+  // côté client via POST /api/webhook/payment?action=initiate avec ce paymentId.
   res.json({ success: true, paymentId: payRef.id, orderId: orderRef.id, amount, quantity, unitPrice });
 }
 
