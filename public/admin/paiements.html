@@ -164,7 +164,7 @@ window.loadPayments = async () => {
         <td>${uid}</td>
         <td style="font-weight:700;color:var(--green);font-family:'Space Mono',monospace">${p.amount ? fmtNum(p.amount)+' FCFA' : '—'}</td>
         <td>${badge(p.status)}</td>
-        <td style="font-family:'Space Mono',monospace;font-size:13px;color:var(--gray4)">${p.pid||'—'}</td>
+        <td style="font-family:'Space Mono',monospace;font-size:13px;color:var(--gray4)">${p.feexpayReference || p.pid || '—'}</td>
       </tr>`;
     }).join('');
 

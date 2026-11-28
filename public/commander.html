@@ -223,6 +223,7 @@
   </div>
 </div>
 
+<script src="js/feexpay-checkout.js"></script>
 <script>
   function selType(t) {
     document.getElementById('t-classic').classList.toggle('sel', t === 'classic');
@@ -275,9 +276,14 @@
         })
       });
       const d = await r.json();
-      if (d.payUrl) {
-        sessionStorage.setItem('last_order_id', d.orderId); // ← ajouter
-        window.location.href = d.payUrl;
+      if (d.success && d.paymentId) {
+        sessionStorage.setItem('last_order_id', d.orderId);
+        LeadWaseCheckout.open({
+          paymentId: d.paymentId,
+          amount: d.amount,
+          onSuccess: () => { window.location.href = `thank.html?orderId=${encodeURIComponent(d.orderId)}`; },
+          onCancel: () => { btn.disabled = false; btn.textContent = 'Valider ma commande →'; },
+        });
       } else {
         showPopup('❌', 'Erreur', d.error || 'Commande non traitée', null);
         btn.disabled = false;

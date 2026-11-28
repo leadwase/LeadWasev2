@@ -1,6 +1,12 @@
 /**
  * LeadWase — Cloud Functions (Node 18 / Express)
  *
+ * ⚠️ LEGACY / PROBABLEMENT INUTILISÉ : le projet est déployé sur Vercel (voir vercel.json,
+ * api/**, et les crons Vercel) qui réimplémente les mêmes routes (orders, subscriptions,
+ * webhook). Ce fichier réfère encore à l'ancienne passerelle (paymentgateway.lfdweb.com) et
+ * n'a PAS été migré vers FeexPay — si ces Cloud Functions sont toujours déployées et actives,
+ * dites-le pour qu'on les mette à jour (ou qu'on les supprime si elles ne servent plus).
+ *
  * Config :
  *   firebase functions:config:set gateway.api_key="gw_..." site.url="https://leadwase.com"
  */
