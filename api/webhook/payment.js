@@ -1,470 +1,350 @@
-import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getFirestore, Timestamp, FieldValue } from 'firebase-admin/firestore';
-import { getAuth }                        from 'firebase-admin/auth';
-import PDFDocument                        from 'pdfkit';
+// api/webhook/payment.js
+// Point d'entrée FeexPay UNIQUE, multiplexé par ?action= pour rester sous la limite de
+// 12 fonctions serverless du plan Vercel Hobby (voir historique de ce fichier).
+//
+//   POST /api/webhook/payment                     → webhook FeexPay (transaction.successful/failed...)
+//   POST /api/webhook/payment?action=initiate      → démarre un paiement (Mobile Money ou carte)
+//   POST /api/webhook/payment?action=confirm-otp   → confirme le code OTP (Coris, B-MO)
+//   GET  /api/webhook/payment?action=status        → poll du statut d'un paiement
+//   POST /api/webhook/payment?action=cancel        → annule une demande B-MO en attente d'OTP
+//
+// Doc FeexPay : https://docs.feexpay.me (section Webhook — signature HMAC).
+// Important : FeexPay n'envoie PAS de webhook pour B-MO (voir lib/feexpay.js,
+// MOMO_NETWORKS.bmo.noWebhook) — pour B-MO, la finalisation se fait dans confirmOtp() ci-dessous.
+
+import { db } from '../../lib/firebaseAdmin.js';
+import { limitOrReject } from '../../lib/rateLimit.js';
 import {
-  notifyAdminNewOrder,
-  notifyClientPaymentSuccess,
-  notifyClientPaymentFailed,
-  notifyAdminPaymentFailed,
-  notifyClientCredentials,
-} from '../../lib/brevo.js';
+  verifyWebhookSignature, isSuccessStatus, isFailureStatus,
+  MOMO_NETWORKS, initiateMomo, initiateCard,
+  confirmCorisOtp, confirmBmoOtp, cancelBmo,
+  isValidBeninPhone,
+} from '../../lib/feexpay.js';
+import { finalizePayment } from '../../lib/paymentCompletion.js';
 
-if (!getApps().length) {
-  initializeApp({ credential: cert({
-    projectId:   process.env.FIREBASE_PROJECT_ID,
-    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-    privateKey:  process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-  })});
-}
-const db = getFirestore();
-const auth = getAuth();
+// bodyParser Vercel désactivé : le webhook a besoin du corps BRUT exact pour la vérification
+// HMAC (le moindre octet différent invalide la signature). Les autres actions relisent donc
+// aussi leur JSON manuellement via readRawBody() ci-dessous, par cohérence.
+export const config = { api: { bodyParser: false } };
 
-function genId() { return 'LW-' + Math.floor(10000 + Math.random() * 90000); }
-function genPwd(n = 12) {
-  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-  const lower = 'abcdefghjkmnpqrstuvwxyz';
-  const digits = '23456789';
-  const special = '@#!$%&*';
-  const all = upper + lower + digits + special;
-  const pwd = [
-    upper[Math.floor(Math.random() * upper.length)],
-    lower[Math.floor(Math.random() * lower.length)],
-    digits[Math.floor(Math.random() * digits.length)],
-    special[Math.floor(Math.random() * special.length)],
-  ];
-  for (let i = pwd.length; i < n; i++) pwd.push(all[Math.floor(Math.random() * all.length)]);
-  for (let i = pwd.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pwd[i], pwd[j]] = [pwd[j], pwd[i]];
-  }
-  return pwd.join('');
-}
-
-/**
- * Génère une facture PDF en mémoire et retourne un Buffer base64.
- * @param {object} params
- * @returns {Promise<string>} base64 du PDF
- */
-function generateInvoice({ invoiceNumber, date, firstName, lastName, email, phone, amount, plan, leadwaseId }) {
+function readRawBody(req) {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', margin: 50 });
     const chunks = [];
-
-    doc.on('data', chunk => chunks.push(chunk));
-    doc.on('end', () => resolve(Buffer.concat(chunks).toString('base64')));
-    doc.on('error', reject);
-
-    const pageWidth = doc.page.width - 100; // marges de 50 de chaque côté
-    const dateStr = new Date(date).toLocaleDateString('fr-FR', {
-      day: '2-digit', month: 'long', year: 'numeric',
-    });
-
-    // ── En-tête ──────────────────────────────────────────────────────────────
-    doc.fontSize(22).fillColor('#1a1a2e').font('Helvetica-Bold').text('LEADWASE', 50, 50);
-    doc.fontSize(9).fillColor('#666').font('Helvetica').text('leadwase.com', 50, 76);
-
-    doc.fontSize(22).fillColor('#1a1a2e').font('Helvetica-Bold')
-       .text('FACTURE', 0, 50, { align: 'right' });
-    doc.fontSize(9).fillColor('#666').font('Helvetica')
-       .text(`N° ${invoiceNumber}`, 0, 76, { align: 'right' });
-    doc.text(`Date : ${dateStr}`, 0, 90, { align: 'right' });
-
-    // ── Ligne de séparation ──────────────────────────────────────────────────
-    doc.moveTo(50, 115).lineTo(545, 115).strokeColor('#e0e0e0').lineWidth(1).stroke();
-
-    // ── Bloc client ──────────────────────────────────────────────────────────
-    doc.fontSize(9).fillColor('#999').font('Helvetica').text('FACTURÉ À', 50, 130);
-    doc.fontSize(11).fillColor('#1a1a2e').font('Helvetica-Bold')
-       .text(`${firstName} ${lastName}`, 50, 144);
-    doc.fontSize(10).fillColor('#444').font('Helvetica').text(email, 50, 159);
-    if (phone) doc.text(phone, 50, 173);
-    if (leadwaseId) {
-      doc.fontSize(9).fillColor('#999').text(`ID : ${leadwaseId}`, 50, phone ? 188 : 173);
-    }
-
-    // ── Tableau ──────────────────────────────────────────────────────────────
-    const tableTop = 240;
-    const colDesc  = 50;
-    const colQty   = 350;
-    const colPrix  = 420;
-    const colTotal = 490;
-
-    // En-tête tableau
-    doc.rect(50, tableTop, pageWidth, 24).fill('#1a1a2e');
-    doc.fontSize(9).fillColor('#fff').font('Helvetica-Bold');
-    doc.text('DESCRIPTION',  colDesc  + 4, tableTop + 8);
-    doc.text('QTÉ',          colQty,        tableTop + 8, { width: 60, align: 'center' });
-    doc.text('P.U.',         colPrix,        tableTop + 8, { width: 60, align: 'right' });
-    doc.text('TOTAL',        colTotal,       tableTop + 8, { width: 55, align: 'right' });
-
-    // Ligne produit
-    const rowY = tableTop + 24;
-    doc.rect(50, rowY, pageWidth, 30).fill('#f7f7fb');
-    doc.fontSize(10).fillColor('#1a1a2e').font('Helvetica-Bold')
-       .text(plan, colDesc + 4, rowY + 9);
-    doc.fontSize(9).fillColor('#555').font('Helvetica')
-       .text('1', colQty, rowY + 11, { width: 60, align: 'center' });
-    const amountStr = `${Number(amount).toLocaleString('fr-FR')} FCFA`;
-    doc.text(amountStr, colPrix, rowY + 11, { width: 60, align: 'right' });
-    doc.text(amountStr, colTotal, rowY + 11, { width: 55, align: 'right' });
-
-    // ── Totaux ───────────────────────────────────────────────────────────────
-    const totY = rowY + 50;
-    doc.fontSize(9).fillColor('#999').font('Helvetica')
-       .text('Sous-total :', 350, totY, { width: 130, align: 'right' });
-    doc.text(amountStr, 490, totY, { width: 55, align: 'right' });
-
-    doc.fontSize(9).fillColor('#999')
-       .text('TVA (0%) :', 350, totY + 16, { width: 130, align: 'right' });
-    doc.text('0 FCFA', 490, totY + 16, { width: 55, align: 'right' });
-
-    doc.moveTo(350, totY + 36).lineTo(545, totY + 36).strokeColor('#ccc').lineWidth(0.5).stroke();
-
-    doc.rect(350, totY + 42, 195, 26).fill('#1a1a2e');
-    doc.fontSize(11).fillColor('#fff').font('Helvetica-Bold')
-       .text('TOTAL', 354, totY + 50, { width: 125, align: 'right' });
-    doc.text(amountStr, 490, totY + 50, { width: 55, align: 'right' });
-
-    // ── Note de paiement ─────────────────────────────────────────────────────
-    doc.fontSize(9).fillColor('#27ae60').font('Helvetica-Bold')
-       .text('✓ Paiement reçu — Merci pour votre confiance !', 50, totY + 90, { align: 'center', width: pageWidth });
-
-    // ── Pied de page ─────────────────────────────────────────────────────────
-    doc.moveTo(50, 760).lineTo(545, 760).strokeColor('#e0e0e0').lineWidth(1).stroke();
-    doc.fontSize(8).fillColor('#aaa').font('Helvetica')
-       .text('Leadwase — leadwase.com', 50, 768, { align: 'center', width: pageWidth });
-
-    doc.end();
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
   });
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).end();
-  try {
-    const { event, transaction } = req.body;
-    const raw = (transaction?.status || event || '').toLowerCase();
-    const ok  = ['successful','success','completed','paid','payment.completed'].includes(raw);
-    const ko  = ['failed','failure','cancelled','rejected','payment.failed'].includes(raw);
-    if (!ok && !ko) return res.json({ received: true, status: 'ignored' });
+async function readJsonBody(req) {
+  const raw = await readRawBody(req);
+  if (!raw.length) return {};
+  try { return JSON.parse(raw.toString('utf8')); } catch { return {}; }
+}
 
-    // ── Retrouver le document payment ─────────────────────────────────────────
-    let payDoc = null;
-    const txId = transaction?.metadata?.transactionId;
-    if (txId) {
-      const d = await db.collection('payments').doc(txId).get();
-      if (d.exists) payDoc = d;
-    }
-    if (!payDoc) {
-      const ref = transaction?.reference || transaction?.id;
-      if (ref) {
-        const s = await db.collection('payments').where('pid','==',ref).limit(1).get();
-        if (!s.empty) payDoc = s.docs[0];
-      }
-    }
-    if (!payDoc && transaction?.amount) {
-      const s = await db.collection('payments')
-        .where('status','==','pending')
-        .where('amount','==',transaction.amount)
-        .orderBy('createdAt','desc').limit(1).get();
-      if (!s.empty) payDoc = s.docs[0];
-    }
-    if (!payDoc) return res.json({ received: true });
-
-    const pay = payDoc.data();
-    if (pay.status === 'success') return res.json({ received: true });
-
-    const status = ok ? 'success' : 'failed';
-    await payDoc.ref.update({
-      status,
-      gatewayRef:       transaction?.reference,
-      webhookVerified:  true,
-      updatedAt:        new Date(),
-    });
-
-    // ── CARTE CLASSIQUE (achat carte physique) ────────────────────────────────
-    if (ok && pay.orderId) {
-      const ord   = await db.collection('orders').doc(pay.orderId).get();
-      const oData = ord.data();
-
-      // ── Carte employé supplémentaire (équipe B2B) ────────────────────────────
-      if (oData.orderContext === 'extra_team_card' && oData.parentChefId) {
-        const qty = Math.min(50, Math.max(1, parseInt(oData.quantity, 10) || 1));
-        const created = [];
-        let provisionError = '';
-        try {
-          const chefRef = db.collection('profiles').doc(oData.parentChefId);
-          const chefDoc = await chefRef.get();
-          const chef = chefDoc.exists ? chefDoc.data() : {};
-
-          for (let i = 0; i < qty; i++) {
-            try {
-              let subId = genId();
-              for (let t = 0; t < 5; t++) {
-                const exSub = await db.collection('profiles').where('leadwaseId', '==', subId).get();
-                if (exSub.empty) break;
-                subId = genId();
-              }
-              const subPwd = genPwd();
-              await db.collection('profiles').doc(subId).set({
-                leadwaseId: subId, firstName: '', lastName: '', company: chef.company || '',
-                phone: '', email: '', plan: chef.plan || 'free',
-                parentLeadwaseId: oData.parentChefId, teamOrderId: chef.teamOrderId || '', createdAt: new Date(),
-              });
-              await db.collection('credentials').doc(subId).set({ leadwaseId: subId, passwordHash: subPwd, createdAt: new Date() });
-              await chefRef.update({ teamMembers: FieldValue.arrayUnion(subId) });
-              created.push({ subId, subPwd });
-            } catch (e) {
-              provisionError = e.message;
-              console.error(`[extra_team_card] carte ${i + 1}/${qty} échouée:`, e);
-            }
-          }
-
-          // Le paiement est confirmé : la commande est « payée » même si une carte a échoué,
-          // et l'écart est signalé (provisionError) pour que l'admin termine à la main.
-          await ord.ref.update({
-            status: 'paid', paidAt: new Date(),
-            ...(created.length ? { leadwaseId: created[0].subId, leadwaseIds: created.map(c => c.subId) } : {}),
-            provisioned: created.length,
-            ...(created.length < qty ? { provisionError: `${created.length}/${qty} cartes créées${provisionError ? ' — ' + provisionError : ''}` } : {}),
-          });
-
-          if (chef.email) {
-            for (const c of created) {
-              try {
-                await notifyClientCredentials({ firstName: chef.firstName || '', email: chef.email, leadwaseId: c.subId, password: c.subPwd });
-              } catch (e) { console.error('[extra_team_card] email échoué:', e.message); }
-            }
-          }
-        } catch (e) {
-          console.error('[extra_team_card] provisioning échoué:', e);
-          await ord.ref.update({ status: 'paid', paidAt: new Date(), provisioned: created.length, provisionError: `${created.length}/${qty} cartes créées — ${e.message}` }).catch(() => {});
-        }
-        return res.status(200).json({ success: true });
-      }
-
-      let lwId = genId();
-      const ex = await db.collection('profiles').where('leadwaseId','==',lwId).get();
-      if (!ex.empty) lwId = genId();
-      
-      const pwd = genPwd();
-      const cleanLwId = lwId.toLowerCase().replace('lw-', '');
-      const loginEmail = `lw-${cleanLwId}@leadwase.internal`;
-      const displayName = `${oData.firstName || ''} ${oData.lastName || ''}`.trim();
-
-      let firebaseUid = null;
-      try {
-        const userRecord = await auth.createUser({
-          email: loginEmail,
-          password: pwd,
-          displayName: displayName,
-          emailVerified: true,
-        });
-        firebaseUid = userRecord.uid;
-        console.log(`✅ Utilisateur Firebase créé: ${firebaseUid} pour ${loginEmail}`);
-      } catch (authError) {
-        console.error('❌ Erreur création utilisateur Firebase:', authError);
-      }
-
-      await ord.ref.update({ status: 'paid', leadwaseId: lwId, paidAt: new Date() });
-
-      const profileData = {
-        leadwaseId: lwId,
-        firstName:  oData.firstName,
-        lastName:   oData.lastName,
-        jobTitle:   oData.jobTitle,
-        company:    oData.company,
-        phone:      oData.phone,
-        email:      oData.email,
-        loginEmail: loginEmail,
-        plan:       'free',
-        createdAt:  new Date(),
+// ── Construit une description + identité (prénom/nom/email) à partir du document lié ──────
+async function describePayment(pay) {
+  if (pay.orderId) {
+    const ord = await db.collection('orders').doc(pay.orderId).get();
+    if (!ord.exists) throw new Error('Commande introuvable');
+    const o = ord.data();
+    if (o.orderContext === 'extra_team_card') {
+      return {
+        description: `LeadWase — ${o.quantity} carte employé supplémentaire(s)`.slice(0, 40),
+        firstName: o.firstName || '', lastName: '', email: o.email || '',
       };
-      
-      if (firebaseUid) {
-        profileData.firebaseUid = firebaseUid;
-      }
-
-      await db.collection('profiles').doc(lwId).set(profileData);
-      await db.collection('credentials').doc(lwId).set({
-        leadwaseId:   lwId,
-        loginEmail:   loginEmail,
-        passwordHash: pwd,
-        createdAt:    new Date(),
-      });
-
-      // Génération de la facture PDF
-      let invoicePdfBase64 = null;
-      try {
-        invoicePdfBase64 = await generateInvoice({
-          invoiceNumber: pay.orderId,
-          date:          new Date(),
-          firstName:     oData.firstName,
-          lastName:      oData.lastName,
-          email:         oData.email,
-          phone:         oData.phone,
-          amount:        pay.amount,
-          plan:          'Carte Classique Leadwase',
-          leadwaseId:    lwId,
-        });
-        console.log(`✅ Facture PDF générée pour ${lwId}`);
-      } catch (pdfError) {
-        console.error('❌ Erreur génération facture PDF:', pdfError);
-      }
-
-      await Promise.allSettled([
-        notifyAdminNewOrder({
-          orderId:   pay.orderId,
-          firstName: oData.firstName,
-          lastName:  oData.lastName,
-          email:     oData.email,
-          phone:     oData.phone,
-          amount:    pay.amount,
-          plan:      'Carte Classique',
-        }),
-        notifyClientPaymentSuccess({
-          firstName:        oData.firstName,
-          email:            oData.email,
-          amount:           pay.amount,
-          loginEmail:       loginEmail,
-          password:         pwd,
-          leadwaseId:       lwId,
-          invoicePdfBase64: invoicePdfBase64, // <-- facture jointe
-        }),
-      ]);
     }
-
-    // ── PAIEMENT ÉCHOUÉ (carte classique) ─────────────────────────────────────
-    if (ko && pay.orderId) {
-      const ord   = await db.collection('orders').doc(pay.orderId).get();
-      const oData = ord.data();
-      await ord.ref.update({ status: 'payment_failed' });
-
-      await Promise.allSettled([
-        notifyClientPaymentFailed({
-          firstName: oData.firstName,
-          email:     oData.email,
-          amount:    pay.amount,
-        }),
-        notifyAdminPaymentFailed({
-          orderId:   pay.orderId,
-          firstName: oData.firstName,
-          lastName:  oData.lastName,
-          email:     oData.email,
-          amount:    pay.amount,
-        }),
-      ]);
-    }
-
-    // ── ABONNEMENT (PRO ou BUSINESS) - CORRIGÉ ─────────────────────────────────
-    if (ok && pay.subscriptionId) {
-      const sub   = await db.collection('subscriptions').doc(pay.subscriptionId).get();
-      const sData = sub.data();
-      const durationMonths = sData?.durationMonths || 1;
-      const exp   = new Date(); 
-      exp.setMonth(exp.getMonth() + durationMonths);
-      const expTimestamp = Timestamp.fromDate(exp);
-
-      await sub.ref.update({
-        status:     'active',
-        startDate:  new Date(),
-        expiryDate: expTimestamp,
-        paidAt:     new Date(),
-      });
-
-      // Récupérer l'UID depuis le payment ou la subscription
-      const firebaseUid = pay.firebaseUid || pay.uid || sData?.firebaseUid || sData?.uid;
-      
-      console.log(`🔍 Recherche du profil avec firebaseUid: ${firebaseUid}`);
-      
-      if (firebaseUid) {
-        // Rechercher le profil par firebaseUid
-        const profileQuery = await db.collection('profiles')
-          .where('firebaseUid', '==', firebaseUid)
-          .limit(1)
-          .get();
-        
-        if (!profileQuery.empty) {
-          const profileDoc = profileQuery.docs[0];
-          const oldPlan = profileDoc.data().plan || 'free';
-          
-          // Mettre à jour le plan
-          await profileDoc.ref.update({ 
-            plan: sData.plan,
-            updatedAt: new Date(),
-          });
-          console.log(`✅ Plan mis à jour: ${oldPlan} → ${sData.plan} pour le profil ${profileDoc.id}`);
-
-          // Abonnement ÉQUIPE (B2B) : un seul abonnement pour le chef d'équipe ET tous les comptes de l'équipe.
-          if (sData.scope === 'team') {
-            const memberIds = Array.isArray(profileDoc.data().teamMembers) ? profileDoc.data().teamMembers : [];
-            await Promise.allSettled(memberIds.map(async (mid) => {
-              const mRef = db.collection('profiles').doc(mid);
-              const mDoc = await mRef.get();
-              if (!mDoc.exists) return;
-              await mRef.update({ plan: sData.plan, updatedAt: new Date() });
-              if (mDoc.data().firebaseUid) await db.collection('users').doc(mDoc.data().firebaseUid).set({ plan: sData.plan }, { merge: true });
-            }));
-            console.log(`✅ Plan ${sData.plan} appliqué à ${memberIds.length} compte(s) de l'équipe de ${profileDoc.id}`);
-          }
-
-          // Génération de la facture PDF pour abonnement
-          let invoicePdfBase64 = null;
-          try {
-            const pData = profileDoc.data();
-            invoicePdfBase64 = await generateInvoice({
-              invoiceNumber: pay.subscriptionId,
-              date:          new Date(),
-              firstName:     pData.firstName,
-              lastName:      pData.lastName,
-              email:         pData.email,
-              phone:         pData.phone,
-              amount:        sData.amount || pay.amount,
-              plan:          `Abonnement Leadwase ${sData.plan?.toUpperCase() || ''}`,
-              leadwaseId:    profileDoc.id,
-            });
-            console.log(`✅ Facture PDF abonnement générée pour ${profileDoc.id}`);
-          } catch (pdfError) {
-            console.error('❌ Erreur génération facture PDF abonnement:', pdfError);
-          }
-
-          // Notifier le client (à adapter selon ta fonction brevo)
-          await Promise.allSettled([
-            notifyClientPaymentSuccess({
-              firstName:        profileDoc.data().firstName,
-              email:            profileDoc.data().email,
-              amount:           sData.amount || pay.amount,
-              loginEmail:       profileDoc.data().loginEmail,
-              password:         null, // pas de nouveau mot de passe pour un abonnement
-              leadwaseId:       profileDoc.id,
-              invoicePdfBase64: invoicePdfBase64, // <-- facture jointe
-            }),
-          ]);
-
-        } else {
-          console.log(`❌ Aucun profil trouvé avec firebaseUid: ${firebaseUid}`);
-          
-          // Essayer de trouver par leadwaseId si disponible
-          if (sData.leadwaseId) {
-            const profileById = await db.collection('profiles').doc(sData.leadwaseId).get();
-            if (profileById.exists) {
-              await profileById.ref.update({ 
-                plan: sData.plan,
-                firebaseUid: firebaseUid,
-                updatedAt: new Date(),
-              });
-              console.log(`✅ Profil trouvé par leadwaseId ${sData.leadwaseId} mis à jour: plan = ${sData.plan}`);
-            }
-          }
-        }
-      } else {
-        console.log(`⚠️ Abonnement ${pay.subscriptionId} sans firebaseUid associé`);
+    return {
+      description: `Carte LeadWase — ${o.firstName || ''} ${o.lastName || ''}`.trim().slice(0, 40),
+      firstName: o.firstName || '', lastName: o.lastName || '', email: o.email || '',
+    };
+  }
+  if (pay.subscriptionId) {
+    const sub = await db.collection('subscriptions').doc(pay.subscriptionId).get();
+    if (!sub.exists) throw new Error('Abonnement introuvable');
+    const s = sub.data();
+    let firstName = '', lastName = '', email = '';
+    const uid = s.uid || pay.uid;
+    if (uid) {
+      const prof = await db.collection('profiles').where('firebaseUid', '==', uid).limit(1).get();
+      if (!prof.empty) {
+        const p = prof.docs[0].data();
+        firstName = p.firstName || ''; lastName = p.lastName || ''; email = p.email || '';
       }
     }
+    const label = s.scope === 'team' ? 'Entreprise' : (s.plan || '').toUpperCase();
+    return { description: `LeadWase ${label}`.trim().slice(0, 40), firstName, lastName, email };
+  }
+  return { description: 'LeadWase', firstName: '', lastName: '', email: '' };
+}
 
-    res.json({ received: true, status });
-  } catch (e) { 
-    console.error('❌ Webhook error:', e);
-    res.status(500).json({ error: e.message }); 
+async function denormalizeReference(pay, reference) {
+  if (!reference) return;
+  if (pay.orderId) await db.collection('orders').doc(pay.orderId).update({ feexpayReference: reference }).catch(() => {});
+  if (pay.subscriptionId) await db.collection('subscriptions').doc(pay.subscriptionId).update({ feexpayReference: reference }).catch(() => {});
+}
+
+async function propagateGatewayError(pay) {
+  if (pay.orderId) await db.collection('orders').doc(pay.orderId).update({ status: 'gateway_error' }).catch(() => {});
+  if (pay.subscriptionId) await db.collection('subscriptions').doc(pay.subscriptionId).update({ status: 'gateway_error' }).catch(() => {});
+}
+
+// ── action=initiate ────────────────────────────────────────────────────────────────────
+async function actionInitiate(req, res) {
+  if (req.method !== 'POST') return res.status(405).end();
+  if (await limitOrReject(req, res, 'payment-initiate', 20, 3600)) return;
+
+  const body = await readJsonBody(req);
+  const paymentId = String(body.paymentId || '').trim();
+  const method = String(body.method || '').trim();
+  const phoneNumber = String(body.phoneNumber || '').trim();
+  if (!paymentId || !['momo', 'card'].includes(method)) {
+    return res.status(400).json({ success: false, error: 'Paramètres invalides' });
+  }
+
+  const payRef = db.collection('payments').doc(paymentId);
+  const payDoc = await payRef.get();
+  if (!payDoc.exists) return res.status(404).json({ success: false, error: 'Paiement introuvable' });
+  const pay = payDoc.data();
+  if (pay.status === 'success') return res.status(409).json({ success: false, error: 'Paiement déjà confirmé' });
+  if (!pay.amount || pay.amount < 1) return res.status(400).json({ success: false, error: 'Montant invalide' });
+
+  const { description, firstName, lastName, email } = await describePayment(pay);
+
+  if (method === 'card') {
+    if (!phoneNumber || !body.email) {
+      return res.status(400).json({ success: false, error: 'Téléphone et email requis pour le paiement par carte' });
+    }
+    if (!isValidBeninPhone(phoneNumber)) {
+      return res.status(400).json({ success: false, error: 'Numéro invalide. Utilisez le format à 10 chiffres (ex : 0166000000).' });
+    }
+    const result = await initiateCard({
+      amount: pay.amount, firstName, lastName,
+      email: String(body.email).trim(), phoneNumber,
+      city: body.city, zip: body.zip, country: body.country,
+      description, callbackInfo: paymentId,
+    });
+    if (!result.ok || !result.paymentUrl) console.error('[payment/initiate:card] FeexPay a refusé la demande', JSON.stringify(result.raw));
+    if (!result.ok || !result.paymentUrl) {
+      await payRef.update({ status: 'gateway_error', gatewayResponse: JSON.stringify(result.raw).slice(0, 500), updatedAt: new Date() });
+      await propagateGatewayError(pay);
+      return res.status(502).json({ success: false, error: result.message || 'La passerelle de paiement a refusé la demande.' });
+    }
+    await payRef.update({
+      method: 'card', feexpayReference: result.reference, payUrl: result.paymentUrl,
+      description, firstName, lastName, phoneNumber, updatedAt: new Date(),
+    });
+    await denormalizeReference(pay, result.reference);
+    return res.json({ success: true, method: 'card', payUrl: result.paymentUrl });
+  }
+
+  const network = String(body.network || '').trim();
+  const cfg = MOMO_NETWORKS[network];
+  if (!cfg) return res.status(400).json({ success: false, error: 'Réseau mobile money invalide' });
+  if (!phoneNumber) return res.status(400).json({ success: false, error: 'Numéro de téléphone requis' });
+  if (!isValidBeninPhone(phoneNumber)) {
+    return res.status(400).json({ success: false, error: 'Numéro invalide. Utilisez le format à 10 chiffres (ex : 0166000000).' });
+  }
+  if (pay.amount < cfg.minAmount) {
+    return res.status(400).json({ success: false, error: `Montant minimum pour ${cfg.label} : ${cfg.minAmount} XOF` });
+  }
+
+  const result = await initiateMomo({
+    network, phoneNumber, amount: pay.amount, firstName, lastName, description,
+    callbackInfo: paymentId,
+  });
+  if (!result.ok) console.error('[payment/initiate:momo] FeexPay a refusé la demande', network, JSON.stringify(result.raw));
+
+  await payRef.update({
+    method: 'momo', network,
+    feexpayReference: result.reference,
+    requiresOtp: result.requiresOtp,
+    phoneNumber, firstName, lastName, description,
+    lastGatewayStatus: result.status,
+    updatedAt: new Date(),
+  });
+  await denormalizeReference(pay, result.reference);
+
+  if (!result.ok) {
+    await payRef.update({ status: 'gateway_error' });
+    await propagateGatewayError(pay);
+    return res.status(502).json({ success: false, error: result.message || 'La passerelle de paiement a refusé la demande.' });
+  }
+
+  if (!cfg.twoStep && (isSuccessStatus(result.status) || isFailureStatus(result.status))) {
+    const freshDoc = await payRef.get();
+    await finalizePayment(freshDoc, isSuccessStatus(result.status) ? 'success' : 'failed', result.reference);
+  }
+
+  return res.json({
+    success: true, method: 'momo', network,
+    requiresOtp: result.requiresOtp, status: result.status,
+    reference: result.reference, message: result.message,
+  });
+}
+
+// ── action=confirm-otp ─────────────────────────────────────────────────────────────────
+async function actionConfirmOtp(req, res) {
+  if (req.method !== 'POST') return res.status(405).end();
+  if (await limitOrReject(req, res, 'payment-confirm-otp', 10, 600)) return;
+
+  const body = await readJsonBody(req);
+  const paymentId = String(body.paymentId || '').trim();
+  const otp = String(body.otp || '').trim();
+  if (!paymentId || !otp) return res.status(400).json({ success: false, error: 'Paramètres invalides' });
+
+  const payRef = db.collection('payments').doc(paymentId);
+  const payDoc = await payRef.get();
+  if (!payDoc.exists) return res.status(404).json({ success: false, error: 'Paiement introuvable' });
+  const pay = payDoc.data();
+
+  if (pay.status === 'success') return res.json({ success: true, status: 'success', alreadyProcessed: true });
+  if (!pay.requiresOtp || !['coris', 'bmo'].includes(pay.network)) {
+    return res.status(400).json({ success: false, error: 'Ce paiement ne nécessite pas de code OTP' });
+  }
+
+  let result;
+  if (pay.network === 'coris') {
+    result = await confirmCorisOtp({
+      phoneNumber: pay.phoneNumber, amount: pay.amount,
+      firstName: pay.firstName, lastName: pay.lastName, description: pay.description,
+      callbackInfo: paymentId, otp,
+    });
+  } else {
+    result = await confirmBmoOtp({ reference: pay.feexpayReference, otp });
+  }
+
+  await payRef.update({ lastGatewayStatus: result.status, updatedAt: new Date() });
+
+  if (!result.ok) {
+    return res.status(502).json({ success: false, error: result.message || 'Code invalide ou expiré' });
+  }
+
+  if (isSuccessStatus(result.status) || isFailureStatus(result.status)) {
+    const freshDoc = await payRef.get();
+    await finalizePayment(freshDoc, isSuccessStatus(result.status) ? 'success' : 'failed', result.reference);
+    return res.json({ success: true, status: isSuccessStatus(result.status) ? 'success' : 'failed' });
+  }
+
+  return res.json({ success: true, status: 'pending' });
+}
+
+// ── action=status ──────────────────────────────────────────────────────────────────────
+async function actionStatus(req, res) {
+  if (req.method !== 'GET') return res.status(405).end();
+  if (await limitOrReject(req, res, 'payment-status', 120, 600)) return;
+
+  const paymentId = String(req.query?.paymentId || '').trim();
+  if (!paymentId) return res.status(400).json({ success: false, error: 'paymentId requis' });
+
+  const snap = await db.collection('payments').doc(paymentId).get();
+  if (!snap.exists) return res.status(404).json({ success: false, error: 'Paiement introuvable' });
+  const p = snap.data();
+  res.json({
+    success: true, status: p.status || 'pending',
+    method: p.method || null, network: p.network || null,
+    requiresOtp: !!p.requiresOtp,
+  });
+}
+
+// ── action=cancel ──────────────────────────────────────────────────────────────────────
+async function actionCancel(req, res) {
+  if (req.method !== 'POST') return res.status(405).end();
+  if (await limitOrReject(req, res, 'payment-cancel', 20, 600)) return;
+
+  const body = await readJsonBody(req);
+  const paymentId = String(body.paymentId || '').trim();
+  if (!paymentId) return res.status(400).json({ success: false, error: 'paymentId requis' });
+
+  const payRef = db.collection('payments').doc(paymentId);
+  const payDoc = await payRef.get();
+  if (!payDoc.exists) return res.status(404).json({ success: false, error: 'Paiement introuvable' });
+  const pay = payDoc.data();
+
+  if (pay.network === 'bmo' && pay.feexpayReference && pay.status === 'pending') {
+    await cancelBmo({ reference: pay.feexpayReference }).catch(() => {});
+  }
+  await payRef.update({ status: 'cancelled_by_user', updatedAt: new Date() });
+  res.json({ success: true });
+}
+
+// ── Webhook FeexPay (aucune action= dans l'URL) ──────────────────────────────────────────
+async function actionWebhook(req, res) {
+  if (req.method !== 'POST') return res.status(405).end();
+
+  const rawBody = await readRawBody(req);
+
+  const secret = process.env.FEEXPAY_WEBHOOK_SECRET;
+  if (secret) {
+    const { valid, reason } = verifyWebhookSignature({
+      rawBody,
+      timestamp: req.headers['x-feexpay-timestamp'],
+      deliveryId: req.headers['x-feexpay-delivery-id'],
+      signatureHeader: req.headers['x-feexpay-signature'],
+      secret,
+    });
+    if (!valid) {
+      console.error('❌ Webhook FeexPay: signature invalide', reason);
+      return res.status(401).json({ error: 'Signature invalide' });
+    }
+  } else {
+    console.warn('⚠️ FEEXPAY_WEBHOOK_SECRET non configuré — signature non vérifiée. À activer avant mise en production.');
+  }
+
+  const deliveryId = req.headers['x-feexpay-delivery-id'];
+  if (deliveryId) {
+    const dedupeRef = db.collection('webhookDeliveries').doc(deliveryId);
+    const dedupeDoc = await dedupeRef.get();
+    if (dedupeDoc.exists) return res.status(200).json({ received: true, status: 'duplicate' });
+    await dedupeRef.set({ receivedAt: new Date() });
+  }
+
+  let body;
+  try {
+    body = JSON.parse(rawBody.toString('utf8') || '{}');
+  } catch {
+    return res.status(400).json({ error: 'JSON invalide' });
+  }
+
+  const rawStatus = body.status || '';
+  const ok = isSuccessStatus(rawStatus);
+  const ko = isFailureStatus(rawStatus);
+  if (!ok && !ko) return res.json({ received: true, status: 'ignored' });
+
+  let payDoc = null;
+  const txId = body.callback_info;
+  if (txId) {
+    const d = await db.collection('payments').doc(txId).get();
+    if (d.exists) payDoc = d;
+  }
+  if (!payDoc && body.reference) {
+    const s = await db.collection('payments').where('feexpayReference', '==', body.reference).limit(1).get();
+    if (!s.empty) payDoc = s.docs[0];
+  }
+  if (!payDoc && body.amount) {
+    const s = await db.collection('payments')
+      .where('status', '==', 'pending')
+      .where('amount', '==', body.amount)
+      .orderBy('createdAt', 'desc').limit(1).get();
+    if (!s.empty) payDoc = s.docs[0];
+  }
+  if (!payDoc) return res.json({ received: true });
+
+  const status = ok ? 'success' : 'failed';
+  const result = await finalizePayment(payDoc, status, body.reference);
+  res.json({ received: true, status, ...result });
+}
+
+export default async function handler(req, res) {
+  const action = req.query?.action;
+  try {
+    if (action === 'initiate') return await actionInitiate(req, res);
+    if (action === 'confirm-otp') return await actionConfirmOtp(req, res);
+    if (action === 'status') return await actionStatus(req, res);
+    if (action === 'cancel') return await actionCancel(req, res);
+    return await actionWebhook(req, res);
+  } catch (e) {
+    console.error(`❌ /api/webhook/payment (action=${action || 'webhook'}) error:`, e);
+    if (!res.headersSent) res.status(500).json({ error: e.message });
   }
 }

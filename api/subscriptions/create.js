@@ -73,34 +73,11 @@ export default async function handler(req, res) {
     const payRef = await db.collection('payments').add({
       uid: user.uid, subscriptionId: subRef.id, amount, status: 'pending', createdAt: new Date(),
     });
+    await subRef.update({ paymentId: payRef.id });
 
-    const GW_URL = 'https://paymentgateway.lfdweb.com';
-    const SITE   = process.env.SITE_URL || 'https://leadwase.com';
-    const durationLabel = isTeam ? '1 an — équipe entière' : durationMonths === 1 ? '1 mois' : durationMonths === 12 ? '1 an' : `${durationMonths} mois`;
-    const gRes   = await fetch(`${GW_URL}/api/gateway/generate-link`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.GATEWAY_API_KEY },
-      body: JSON.stringify({
-        amount, country: 'bj',
-        description: `LeadWase ${plan.toUpperCase()}${isTeam ? ' Entreprise' : ''} — ${durationLabel}`,
-        origin: SITE, sendWebhook: true,
-        metadata: { transactionId: payRef.id, subscriptionId: subRef.id, plan, uid: user.uid, origin: SITE, sendWebhook: true },
-      }),
-    });
-    const gRaw = await gRes.text();
-    let gData;
-    try { gData = JSON.parse(gRaw); } catch { gData = {}; }
-
-    // Firestore interdit les valeurs undefined dans update() : on vérifie pid/url avant.
-    if (!gRes.ok || !gData.pid || !gData.url) {
-      await subRef.update({ status: 'gateway_error', gatewayResponse: gRaw.slice(0, 500) });
-      console.error('[subscriptions] passerelle refusée', gRes.status);
-      return res.status(502).json({ error: 'La passerelle de paiement a refusé la demande. Réessayez ou contactez le support.' });
-    }
-
-    await payRef.update({ pid: gData.pid });
-    await subRef.update({ paymentId: payRef.id, pid: gData.pid });
-    res.json({ success: true, payUrl: gData.url, subscriptionId: subRef.id, amount, scope: isTeam ? 'team' : 'individual' });
+    // Le paiement proprement dit (choix Mobile Money / carte) se fait ensuite
+    // côté client via POST /api/webhook/payment?action=initiate avec ce paymentId.
+    res.json({ success: true, paymentId: payRef.id, subscriptionId: subRef.id, amount, scope: isTeam ? 'team' : 'individual' });
 
   } catch (e) {
     const code = e.message === 'Non autorisé' ? 401 : 500;

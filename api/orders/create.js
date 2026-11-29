@@ -115,64 +115,11 @@ export default async function handler(req, res) {
       status:    'pending',
       createdAt: new Date(),
     });
+    await orderRef.update({ paymentId: payRef.id });
 
-    const GW_URL = 'https://paymentgateway.lfdweb.com';
-    const SITE   = process.env.SITE_URL || 'https://leadwase.com';
-    
-    let gRes;
-    try {
-      gRes = await fetch(`${GW_URL}/api/gateway/generate-link`, {
-        method:  'POST',
-        headers: { 
-          'Content-Type': 'application/json', 
-          'x-api-key': process.env.GATEWAY_API_KEY 
-        },
-        body: JSON.stringify({
-          amount, 
-          country: 'bj',
-          description: `Carte LeadWase — ${firstName} ${lastName}`,
-          origin: SITE, 
-          sendWebhook: true,
-          metadata: {
-            transactionId: payRef.id,
-            orderId:       orderRef.id,
-            origin:        SITE,
-            sendWebhook:   true,
-          },
-        }),
-      });
-    } catch (fetchError) {
-      console.error('Erreur fetch gateway:', fetchError);
-      await orderRef.update({ 
-        status: 'gateway_error', 
-        gatewayResponse: fetchError.message 
-      });
-      return res.status(502).json({ error: 'Impossible de contacter la passerelle de paiement' });
-    }
-
-    const gRaw = await gRes.text();
-
-    let gData;
-    try { 
-      gData = JSON.parse(gRaw); 
-    } catch { 
-      gData = { raw: gRaw }; 
-    }
-
-    if (!gRes.ok || !gData.pid || !gData.url) {
-      await orderRef.update({ 
-        status: 'gateway_error', 
-        gatewayResponse: gRaw.slice(0, 500) 
-      });
-      console.error('[gateway] réponse invalide', gRes.status);
-      return res.status(502).json({ error: 'La passerelle de paiement a refusé la demande. Réessayez ou contactez le support.' });
-    }
-
-    await payRef.update({ pid: gData.pid, payUrl: gData.url });
-    await orderRef.update({ paymentId: payRef.id, pid: gData.pid });
-    
-   // return res.json({ success: true, orderId: orderRef.id, payUrl: gData.url });
-    return res.json({ success: true, orderId: orderRef.id, payUrl: gData.url });
+    // Le paiement proprement dit (choix Mobile Money / carte) se fait ensuite
+    // côté client via POST /api/webhook/payment?action=initiate avec ce paymentId.
+    return res.json({ success: true, orderId: orderRef.id, paymentId: payRef.id, amount });
 
   } catch (e) {
     // Jamais de données personnelles (req.body) dans les journaux, jamais de détail interne au client.
