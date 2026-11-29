@@ -11,21 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/marketing.css">
 <style>
-/* ── Page d'accueil : système typographique propre (n'affecte aucune autre page) ── */
-:root{
-  --display:'Fraunces',var(--serif);
-  --sans:'Figtree',Arial,sans-serif;
-}
-body{font-family:var(--sans)}
-h1,h2,h3{font-family:var(--display)}
-
-/* L'eyebrow générique (label CAPS au-dessus de chaque titre) est désactivé sur cette page :
-   chaque section porte son propre titre, sans étiquette redondante. */
-.sec-eyebrow{display:none!important}
-.sec-h2{font-family:var(--display);font-weight:700;text-align:left;width:auto;letter-spacing:-.01em}
-.sec-sub{font-family:var(--sans);text-align:left;width:auto;max-width:560px}
-
 /* ── Hero ─────────────────────────────────────── */
 .hero{display:grid;grid-template-columns:1.1fr .9fr;background:var(--black);overflow:hidden;position:relative}
 .hero-left{padding:120px 64px 100px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
@@ -113,8 +100,6 @@ h1,h2,h3{font-family:var(--display)}
 .faq-list .faq-q{font-family:var(--sans)}
 .faq-list .faq-a{font-family:var(--sans)}
 
-/* ── Titres de section génériques (hors hero) ─────── */
-.sec-h2{font-size:clamp(28px,3.2vw,40px)}
 </style>
 </head>
 <body>

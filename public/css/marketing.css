@@ -1,0 +1,23 @@
+/* public/css/marketing.css
+   Système typographique partagé par les pages "vitrine" (accueil, connexion, CGU,
+   confidentialité, commander, offres) : Fraunces pour les titres, Figtree pour le texte
+   courant. N'affecte ni le dashboard ni l'admin (qui ne chargent pas ce fichier).
+   Charger APRÈS css/style.css (et css/plans.css le cas échéant). */
+
+:root{
+  --display:'Fraunces',var(--serif);
+  --sans:'Figtree',Arial,sans-serif;
+}
+body{font-family:var(--sans)}
+h1,h2,h3{font-family:var(--display)}
+
+/* L'eyebrow générique (label CAPS au-dessus de chaque titre) est désactivé sur ces pages :
+   chaque section porte son propre titre, sans étiquette redondante. */
+.sec-eyebrow{display:none!important}
+.sec-h2{font-family:var(--display);font-weight:700;text-align:left;width:auto;letter-spacing:-.01em;font-size:clamp(28px,3.2vw,40px)}
+.sec-sub{font-family:var(--sans);text-align:left;width:auto;max-width:560px}
+
+/* Boutons et liens : texte normal (pas de MAJUSCULES ni de "→" systématique) */
+.btn-green,.btn-outline,.btn-outline-white,.nav-cta,.plan-btn{
+  font-family:var(--sans);text-transform:none;letter-spacing:0;border-radius:4px;font-weight:600;
+}

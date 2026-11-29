@@ -8,23 +8,18 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
 <div class="login-wrap">
   <div class="login-left">
+    <img class="login-left-img" src="/images/video-poster.jpg" alt="" aria-hidden="true">
     <a class="login-logo" href="/">Lead<em>Wase</em></a>
-    <div class="login-hero">
-      <h2 class="login-h">Votre identité digitale professionnelle.</h2>
-      <p class="login-p">Connectez-vous avec les identifiants reçus avec votre carte pour gérer votre profil, vos contacts et vos statistiques.</p>
-      <ul class="login-feats">
-        <li><span class="ck">✓</span><span>Un profil digital partageable en un geste, par NFC ou QR code</span></li>
-        <li><span class="ck">✓</span><span>Vos prospects et leurs relances réunis au même endroit</span></li>
-        <li><span class="ck">✓</span><span>Les statistiques de visites de votre profil</span></li>
-      </ul>
+    <div>
+      <p class="login-tagline">Votre identité digitale professionnelle, toujours sur vous.</p>
+      <div class="login-foot">© 2026 LeadWase · <a href="/">Retour au site</a></div>
     </div>
-    <div class="login-foot">© 2026 LeadWase · <a href="/" style="color:inherit">Retour au site</a></div>
   </div>
 
   <div class="login-right">
@@ -63,7 +58,7 @@
         </div>
       </div>
 
-      <button class="l-btn" id="login-btn" onclick="doLogin()">Se connecter →</button>
+      <button class="l-btn" id="login-btn" onclick="doLogin()">Se connecter</button>
 
       <p class="center-row">
         <button type="button" class="link-btn" onclick="showPanel('panel-reset')">Mot de passe oublié / Changer mon mot de passe</button>
@@ -72,7 +67,7 @@
       <div class="l-divider"><span>Pas encore de carte ?</span></div>
       <p class="signup-note">
         Commandez votre carte LeadWase et recevez vos accès sous 48h.<br>
-        <a href="commander.html">Commander maintenant →</a>
+        <a href="commander.html">Commander maintenant</a>
       </p>
     </div>
 
@@ -107,7 +102,7 @@
             <button type="button" class="pwd-eye" onclick="toggleEye('r-current',this)" aria-label="Afficher">👁️</button>
           </div>
         </div>
-        <button class="l-btn" id="verify-btn" onclick="verifyIdentity()">Vérifier mon identité →</button>
+        <button class="l-btn" id="verify-btn" onclick="verifyIdentity()">Vérifier mon identité</button>
       </div>
 
       <!-- ÉTAPE 2 -->
@@ -138,7 +133,7 @@
           </div>
           <div class="pwd-match-hint" id="r-match-hint"></div>
         </div>
-        <button class="l-btn" id="change-btn" onclick="doChangePassword()">Changer le mot de passe →</button>
+        <button class="l-btn" id="change-btn" onclick="doChangePassword()">Changer le mot de passe</button>
         <button type="button" class="l-btn-ghost" onclick="backToStep1()">← Recommencer</button>
       </div>
 
@@ -149,7 +144,7 @@
         <p style="font-size:15px;color:var(--muted);line-height:1.6;margin-bottom:24px">
           Votre nouveau mot de passe est actif. Vous pouvez maintenant vous connecter.
         </p>
-        <button class="l-btn" onclick="goToLogin()">Se connecter →</button>
+        <button class="l-btn" onclick="goToLogin()">Se connecter</button>
       </div>
 
     </div>
@@ -263,7 +258,7 @@ window.doLogin = async () => {
     redirect();
   } catch (e) {
     showErr(err, e.message || 'Identifiant ou mot de passe incorrect.');
-    setLoading(btn, false, 'Se connecter →');
+    setLoading(btn, false, 'Se connecter');
   }
 };
 
@@ -291,11 +286,11 @@ window.verifyIdentity = async () => {
     _resetLwId  = id;
     _resetEmail = email;
 
-    setLoading(btn, false, 'Vérifier mon identité →');
+    setLoading(btn, false, 'Vérifier mon identité');
     goToStep(2);
   } catch (e) {
     showErr(err, e.message || 'Identifiant ou mot de passe incorrect.');
-    setLoading(btn, false, 'Vérifier mon identité →');
+    setLoading(btn, false, 'Vérifier mon identité');
   }
 };
 
@@ -373,7 +368,7 @@ window.doChangePassword = async () => {
     } else {
       showErr(err, e.message || 'Une erreur est survenue.');
     }
-    setLoading(btn, false, 'Changer le mot de passe →');
+    setLoading(btn, false, 'Changer le mot de passe');
   }
 };
 
