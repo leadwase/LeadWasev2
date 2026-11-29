@@ -13,11 +13,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/marketing.css">
 <style>
+/* ── Apparition au défilement (placé en premier : les règles de survol plus bas
+   doivent garder la priorité une fois un élément déjà apparu) ──────────────── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+.flow-step.reveal:nth-child(2){transition-delay:.12s}
+.flow-step.reveal:nth-child(3){transition-delay:.24s}
+.proof-card.reveal:nth-child(2){transition-delay:.1s}
+.proof-card.reveal:nth-child(3){transition-delay:.2s}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
 /* ── Hero ─────────────────────────────────────── */
 .hero{display:grid;grid-template-columns:1.1fr .9fr;background:var(--black);overflow:hidden;position:relative}
 .hero-left{padding:120px 64px 100px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
-.hero-kicker{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--green3);margin-bottom:22px;display:flex;align-items:center;gap:10px}
-.hero-kicker::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green3);flex-shrink:0}
 .hero-h1{font-family:var(--display);font-size:clamp(42px,5.6vw,74px);font-weight:600;line-height:1.02;letter-spacing:-.02em;color:var(--white);margin-bottom:30px}
 .hero-h1 em{font-style:italic;font-weight:500;color:var(--green3)}
 .hero-p{font-family:var(--sans);font-size:18px;color:var(--gray4);line-height:1.65;max-width:460px;margin-bottom:40px}
@@ -26,9 +34,17 @@
 .hero-link{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--gray4);display:inline-flex;align-items:center;gap:6px;transition:color .2s}
 .hero-link:hover{color:var(--white)}
 .hero-right{position:relative;display:flex;align-items:center;justify-content:center;padding:48px}
-.hero-right::before{content:'';position:absolute;width:560px;height:560px;max-width:140%;max-height:140%;border-radius:50%;background:radial-gradient(circle,rgba(45,197,106,.16),transparent 68%)}
-.hero-card-wrap{position:relative;width:420px;max-width:100%;transform:rotate(-4deg)}
+.hero-right::before{content:'';position:absolute;width:560px;height:560px;max-width:140%;max-height:140%;border-radius:50%;background:radial-gradient(circle,rgba(45,197,106,.16),transparent 68%);animation:glow-pulse 4s ease-in-out infinite}
+@keyframes glow-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.06)}}
+.hero-card-wrap{position:relative;width:420px;max-width:100%;transform:rotate(-4deg);transition:transform .4s ease}
+.hero-card-wrap:hover{transform:rotate(-1deg) scale(1.02)}
 .hero-card-img{display:block;width:100%;border-radius:18px;box-shadow:0 50px 90px rgba(0,0,0,.55)}
+.nfc-pulse{position:absolute;top:18%;right:10%;width:14px;height:14px;z-index:3}
+.nfc-pulse i{position:absolute;inset:0;border-radius:50%;background:var(--green3)}
+.nfc-pulse::before,.nfc-pulse::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--green3);animation:nfc-ring 2.4s ease-out infinite}
+.nfc-pulse::after{animation-delay:1.2s}
+@keyframes nfc-ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(4.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.hero-right::before,.nfc-pulse::before,.nfc-pulse::after{animation:none}}
 @media(max-width:900px){
   .hero{grid-template-columns:1fr}
   .hero-left{padding:72px 24px 48px}
@@ -44,7 +60,8 @@
 
 /* ── Nos cartes : une offre principale + une secondaire ──────────── */
 .offer-wrap{max-width:1040px;margin:0 auto}
-.offer-main{background:var(--white);border:1px solid var(--gray5);border-radius:10px;padding:48px;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;margin-bottom:20px}
+.offer-main{background:var(--white);border:1px solid var(--gray5);border-radius:10px;padding:48px;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;margin-bottom:20px;transition:box-shadow .3s ease,transform .3s ease}
+.offer-main:hover{box-shadow:0 20px 48px rgba(10,10,10,.08);transform:translateY(-2px)}
 .offer-badge{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:700;color:var(--green);background:var(--green-light);padding:5px 12px;border-radius:20px;margin-bottom:18px}
 .offer-name{font-family:var(--display);font-size:32px;font-weight:600;color:var(--black);margin-bottom:10px}
 .offer-desc{font-family:var(--sans);font-size:16px;color:var(--gray2);line-height:1.65;margin-bottom:26px;max-width:420px}
@@ -74,7 +91,8 @@
 .flow-row{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative}
 .flow-step{padding:0 32px;position:relative}
 .flow-step:not(:last-child)::after{content:'';position:absolute;top:26px;right:-6px;width:12px;height:1px;background:rgba(255,255,255,.2)}
-.flow-num{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:19px;font-weight:600;color:var(--green3);margin-bottom:22px}
+.flow-num{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:19px;font-weight:600;color:var(--green3);margin-bottom:22px;transition:background .3s ease,border-color .3s ease,transform .3s ease}
+.flow-step:hover .flow-num{background:var(--green);border-color:var(--green);color:var(--white);transform:scale(1.08)}
 .flow-title{font-family:var(--display);font-size:21px;font-weight:600;color:var(--white);margin-bottom:10px}
 .flow-desc{font-family:var(--sans);font-size:15px;color:var(--gray3);line-height:1.7}
 @media(max-width:900px){
@@ -88,7 +106,8 @@
 .proof-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .proof-card{border-radius:10px;overflow:hidden;background:var(--off)}
 .proof-photo{aspect-ratio:4/5;overflow:hidden}
-.proof-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.proof-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.proof-card:hover .proof-photo img{transform:scale(1.06)}
 .proof-cap{padding:16px 18px;font-family:var(--sans);font-size:14px;font-weight:600;color:var(--black)}
 @media(max-width:860px){.proof-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.proof-grid{grid-template-columns:1fr;max-width:360px}}
@@ -97,9 +116,15 @@
 .pricing-intro{text-align:left;max-width:560px;margin-bottom:8px}
 
 /* ── FAQ ──────────────────────────────────────────── */
-.faq-list .faq-q{font-family:var(--sans)}
-.faq-list .faq-a{font-family:var(--sans)}
-
+.faq-list{max-width:720px;margin:0 auto}
+.faq-item{border-bottom:1px solid var(--gray5);padding:22px 0;cursor:pointer}
+.faq-item:first-child{border-top:1px solid var(--gray5)}
+.faq-q{font-family:var(--display);font-size:18px;font-weight:600;color:var(--black);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq-item:hover .faq-q{color:var(--green)}
+.faq-ico{color:var(--green);font-size:22px;font-weight:400;transition:transform .25s;flex-shrink:0}
+.faq-item.open .faq-ico{transform:rotate(45deg)}
+.faq-a{font-family:var(--sans);font-size:15.5px;color:var(--gray2);line-height:1.75;max-height:0;opacity:0;margin-top:0;overflow:hidden;transition:max-height .35s ease,opacity .3s ease,margin-top .3s ease}
+.faq-item.open .faq-a{max-height:300px;opacity:1;margin-top:12px}
 </style>
 </head>
 <body>
@@ -107,7 +132,6 @@
 
 <div class="hero">
   <div class="hero-left">
-    <div class="hero-kicker">Carte NFC + profil digital</div>
     <h1 class="hero-h1">Partagez vos infos<br>en <em>un instant</em>.</h1>
     <p class="hero-p">Un contact NFC ou un scan de QR code suffit pour transmettre votre profil professionnel complet — sans application à installer, sans carte à réimprimer.</p>
     <div class="hero-actions">
@@ -118,13 +142,14 @@
   <div class="hero-right">
     <div class="hero-card-wrap">
       <img src="/images/video-poster.jpg" alt="Carte LeadWase NFC" class="hero-card-img">
+      <span class="nfc-pulse" aria-hidden="true"><i></i></span>
     </div>
   </div>
 </div>
 
 <!-- ── Repères concrets (remplace la bande de logos) ─────────────────── -->
 <div class="trust-strip">
-  <div class="trust-row">
+  <div class="trust-row reveal">
     <span class="trust-item">Livraison en 48h</span>
     <span class="trust-item">Activation immédiate du profil</span>
     <span class="trust-item">Paiement Mobile Money &amp; carte bancaire</span>
@@ -134,12 +159,12 @@
 
 <section class="sec sec-off" id="video-demo">
   <div class="split-row reverse">
-    <div class="split-text">
+    <div class="split-text reveal">
       <h2>Découvrez la carte en 60 secondes</h2>
       <p>Un simple contact NFC ou un scan de QR code suffit pour partager votre profil professionnel. Regardez comment vos futurs contacts découvrent votre carte LeadWase.</p>
       <a class="btn-outline" href="commander.html">Commander maintenant</a>
     </div>
-    <div class="split-media">
+    <div class="split-media reveal">
       <div class="video-frame">
       <video
         autoplay
@@ -162,7 +187,7 @@
   <p class="sec-sub" style="text-align:center;margin:0 auto 48px">Deux formats adaptés à vos besoins, livrés avec vos accès à la plateforme.</p>
 
   <div class="offer-wrap">
-    <div class="offer-main">
+    <div class="offer-main reveal">
       <div>
         <div class="offer-badge">La plus commandée</div>
         <div class="offer-name">Carte Individuelle</div>
@@ -180,7 +205,7 @@
       </div>
     </div>
 
-    <div class="offer-b2b">
+    <div class="offer-b2b reveal">
       <div class="offer-b2b-text">
         <b>Des cartes pour toute votre équipe ?</b>
         <span>Design personnalisé à votre charte graphique, commande en volume, support dédié.</span>
@@ -192,7 +217,7 @@
 
 <section class="sec sec-off">
   <div class="split-row">
-    <div class="split-media">
+    <div class="split-media reveal">
       <div class="slider" id="profil-slider">
         <div class="slider-track" id="profil-slider-track">
           <img src="/images/profil-slide-01.jpg" alt="Qu'est-ce que la technologie NFC ?" loading="lazy">
@@ -203,7 +228,7 @@
         <div class="slider-dots" id="profil-slider-dots"></div>
       </div>
     </div>
-    <div class="split-text">
+    <div class="split-text reveal">
       <h2>Un profil digital qui vous ressemble</h2>
       <p>Personnalisez votre profil LeadWase avec vos informations, vos réseaux sociaux et votre photo. Partagez-le en un instant via NFC ou QR code, sans jamais ressortir de carte papier.</p>
       <ul class="split-list">
@@ -219,27 +244,27 @@
 <section id="comment-ca-marche" class="sec sec-black">
   <h2 class="sec-h2" style="text-align:center;color:var(--white);margin:0 auto 52px">Comment ça marche</h2>
   <div class="flow-row">
-    <div class="flow-step"><div class="flow-num">1</div><div class="flow-title">Commandez votre carte</div><p class="flow-desc">Choisissez votre type de carte et remplissez le formulaire. Paiement sécurisé via Mobile Money ou carte bancaire.</p></div>
-    <div class="flow-step"><div class="flow-num">2</div><div class="flow-title">Recevez votre carte</div><p class="flow-desc">Livraison sous 48h avec votre identifiant unique (LW-XXXXX) et votre mot de passe de connexion.</p></div>
-    <div class="flow-step"><div class="flow-num">3</div><div class="flow-title">Activez votre profil</div><p class="flow-desc">Connectez-vous, personnalisez votre profil et partagez votre carte par NFC ou QR code.</p></div>
+    <div class="flow-step reveal"><div class="flow-num">1</div><div class="flow-title">Commandez votre carte</div><p class="flow-desc">Choisissez votre type de carte et remplissez le formulaire. Paiement sécurisé via Mobile Money ou carte bancaire.</p></div>
+    <div class="flow-step reveal"><div class="flow-num">2</div><div class="flow-title">Recevez votre carte</div><p class="flow-desc">Livraison sous 48h avec votre identifiant unique (LW-XXXXX) et votre mot de passe de connexion.</p></div>
+    <div class="flow-step reveal"><div class="flow-num">3</div><div class="flow-title">Activez votre profil</div><p class="flow-desc">Connectez-vous, personnalisez votre profil et partagez votre carte par NFC ou QR code.</p></div>
   </div>
 </section>
 
 <section class="sec sec-white">
-  <div class="proof-intro">
+  <div class="proof-intro reveal">
     <h2 class="sec-h2">Des clients qui nous font confiance</h2>
     <p class="sec-sub">Quelques moments partagés avec les premiers professionnels et commerces qui utilisent LeadWase au quotidien.</p>
   </div>
   <div class="proof-grid">
-    <div class="proof-card">
+    <div class="proof-card reveal">
       <div class="proof-photo"><img src="/images/temoignage-02.jpg" alt="Cliente LeadWase devant l'institut de beauté Zen Essence" loading="lazy"></div>
       <div class="proof-cap">Institut de beauté Zen Essence</div>
     </div>
-    <div class="proof-card">
+    <div class="proof-card reveal">
       <div class="proof-photo"><img src="/images/temoignage-03.jpg" alt="Remise d'une carte LeadWase aux Résidences Emefa" loading="lazy"></div>
       <div class="proof-cap">Remise de carte — Les Résidences Emefa</div>
     </div>
-    <div class="proof-card">
+    <div class="proof-card reveal">
       <div class="proof-photo"><img src="/images/temoignage-01.jpg" alt="Béni Tossou, Podlab Media" loading="lazy"></div>
       <div class="proof-cap">Béni Tossou — Podlab Media</div>
     </div>
@@ -247,7 +272,7 @@
 </section>
 
 <section id="offres" class="sec sec-off" style="padding-top:72px">
-  <div class="pricing-intro" style="margin-left:auto;margin-right:auto;text-align:center;max-width:560px">
+  <div class="pricing-intro reveal" style="margin-left:auto;margin-right:auto;text-align:center;max-width:560px">
     <h2 class="sec-h2" style="text-align:center">Choisissez votre offre</h2>
     <p class="sec-sub" style="text-align:center;margin:0 auto">Débloquez instantanément les fonctionnalités dès confirmation du paiement. Sans engagement.</p>
   </div>
@@ -354,7 +379,7 @@
   <div style="text-align:center;margin-bottom:48px">
     <h2 class="sec-h2">Questions fréquentes</h2>
   </div>
-  <div class="faq-list">
+  <div class="faq-list reveal">
     <div class="faq-item"><div class="faq-q">Que contient la livraison de ma carte ? <span class="faq-ico">+</span></div><div class="faq-a">Vous recevez votre carte physique LeadWase ainsi qu'un document indiquant votre identifiant unique (LW-XXXXX) et votre mot de passe de connexion à la plateforme.</div></div>
     <div class="faq-item"><div class="faq-q">Puis-je changer d'offre après l'activation ? <span class="faq-ico">+</span></div><div class="faq-a">Oui, depuis votre dashboard à tout moment. L'accès aux nouvelles fonctionnalités est immédiat dès confirmation du paiement.</div></div>
     <div class="faq-item"><div class="faq-q">Comment fonctionne la carte B2B ? <span class="faq-ico">+</span></div><div class="faq-a">La carte B2B est personnalisée avec votre charte graphique et peut être commandée en volume. Le tarif est établi sur devis.</div></div>
@@ -368,6 +393,16 @@
 <script type="module" src="js/include-layout.js"></script>
 <script type="module">
 document.querySelectorAll('.faq-item').forEach(el => el.addEventListener('click', () => el.classList.toggle('open')));
+
+// Apparition au défilement
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+} else {
+  document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+}
 
 // La page d'accueil affiche toujours la même grille de 3 offres (contrairement à offres.html,
 // qui attend de connaître le type de compte avant de choisir entre offres individuelles et B2B).

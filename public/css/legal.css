@@ -1,7 +1,7 @@
 /* public/css/legal.css — pages CGU et Politique de confidentialité */
 :root{ --display:'Fraunces',var(--serif); --sans:'Figtree',Arial,sans-serif; }
 
-.legal-hero{background:var(--black);padding:56px}
+.legal-hero{background:var(--black);padding:56px;text-align:center}
 .legal-hero h1{font-family:var(--display);font-size:clamp(28px,3.4vw,38px);font-weight:600;color:var(--white);margin-bottom:8px;letter-spacing:-.01em}
 .legal-hero p{font-family:var(--sans);font-size:15px;color:var(--gray3)}
 
