@@ -1354,8 +1354,8 @@ async function findProfileDoc(leadwaseId) {
 // POST ?action=track { type, visitorId, source } — suivi des visites/clics (public, limité en débit).
 // Remplace l'écriture directe du navigateur dans Firestore : les règles peuvent donc l'interdire.
 async function trackEvent(req, res, leadwaseId) {
-  if (await limitOrReject(req, res, 'track:' + leadwaseId, 120, 600)) return;
-  const { type, visitorId, source } = req.body || {};
+  if (await limitOrReject(req, res, 'track:' + leadwaseId, 400, 600)) return;
+  const { type, visitorId, source, via } = req.body || {};
   if (!/^(profile_view|vcard_download|click_[a-z_]{2,36})$/.test(String(type || ''))) {
     return res.status(400).json({ success: false, error: 'Événement invalide' });
   }
@@ -1367,6 +1367,7 @@ async function trackEvent(req, res, leadwaseId) {
     type,
     device:    /Mobile|Tablet|iPhone|iPad|Android/i.test(ua) ? 'Mobile' : 'Desktop',
     source:    String(source || 'Direct').replace(/[^a-zA-Z0-9.\-]/g, '').slice(0, 80) || 'Direct',
+    via:       via === 'scan' ? 'scan' : 'lien',
     country:   'Inconnu',
     visitorId: /^vis_[a-z0-9]{6,20}$/.test(String(visitorId || '')) ? visitorId : 'inconnu',
   });

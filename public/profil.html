@@ -932,10 +932,12 @@ async function recordAnalytics(type, leadwaseId) {
     }
     let source = 'Direct';
     try { if (document.referrer) source = new URL(document.referrer).hostname || 'Direct'; } catch (_) {}
+    // Pas de referrer = tap NFC, scan de QR code ou lien tapé : on le compte comme « scan ».
+    const via = document.referrer ? 'lien' : 'scan';
     await fetch(`/api/profile/${encodeURIComponent(leadwaseId)}?action=track`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, visitorId, source }),
+      body: JSON.stringify({ type, visitorId, source, via }),
       keepalive: true,
     });
   } catch(e) { console.error('Analytics:', e); }

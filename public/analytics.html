@@ -475,29 +475,29 @@ body { font-family: var(--serif); background: var(--gray6); color: var(--black);
 
       <div class="stats-grid">
         <div class="stat-card green">
-          <div class="stat-label">Visites totales</div>
-          <div class="stat-val" id="stat-total">—</div>
-          <div class="stat-sub up" id="stat-total-sub"></div>
+          <div class="stat-label">Scans &amp; vues</div>
+          <div class="stat-val" id="stat-views">—</div>
+          <div class="stat-sub up" id="stat-views-sub"></div>
         </div>
         <div class="stat-card blue">
           <div class="stat-label">Visiteurs uniques</div>
           <div class="stat-val" id="stat-unique">—</div>
           <div class="stat-sub" id="stat-unique-sub"></div>
         </div>
-        <div class="stat-card orange">
-          <div class="stat-label">Clics contact</div>
-          <div class="stat-val" id="stat-contacts">—</div>
-          <div class="stat-sub" id="stat-contacts-sub"></div>
-        </div>
         <div class="stat-card purple">
-          <div class="stat-label">Partages</div>
-          <div class="stat-val" id="stat-shares">—</div>
-          <div class="stat-sub" id="stat-shares-sub"></div>
+          <div class="stat-label">Contacts enregistrés</div>
+          <div class="stat-val" id="stat-saves">—</div>
+          <div class="stat-sub" id="stat-saves-sub"></div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-label">Clics &amp; échanges</div>
+          <div class="stat-val" id="stat-clicks">—</div>
+          <div class="stat-sub" id="stat-clicks-sub"></div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head"><span class="card-title"><i>📈</i> Visites par jour</span></div>
+        <div class="card-head"><span class="card-title"><i>📈</i> Scans &amp; vues par jour</span></div>
         <div class="chart-container">
           <div class="chart-area" id="chart-area"></div>
         </div>
@@ -511,7 +511,7 @@ body { font-family: var(--serif); background: var(--gray6); color: var(--black);
           </div>
         </div>
         <div class="section-box">
-          <div class="card-head"><span class="card-title"><i>🕐</i> Visites récentes</span></div>
+          <div class="card-head"><span class="card-title"><i>🕐</i> Activité récente</span></div>
           <div class="section-body" id="visits-list">
             <div class="empty-state">Chargement...</div>
           </div>
@@ -623,40 +623,39 @@ async function loadAnalytics(days) {
 
   try {
     const visitsRef = collection(db, 'analytics', lwId, 'visits');
-    const visitsQ = query(visitsRef, where('visitedAt', '>=', sinceTs), orderBy('visitedAt', 'desc'), limit(500));
+    const visitsQ = query(visitsRef, where('visitedAt', '>=', sinceTs), orderBy('visitedAt', 'desc'), limit(2000));
     const visitsSnap = await getDocs(visitsQ);
     const visits = visitsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     
     console.log(`Nombre de visites récupérées: ${visits.length}`);
     
-    // Statistiques totales
-    const total = visits.length;
-    const uniqueVisitors = new Set(visits.map(v => v.visitorId || v.ip || 'unknown')).size;
-    
-    // Types d'événements
-    const contacts = visits.filter(v => v.type && (v.type === 'click_phone' || v.type === 'click_email' || v.type === 'contact_click')).length;
-    const shares = visits.filter(v => v.type === 'vcard_download' || v.type === 'share').length;
-    const profileViews = visits.filter(v => v.type === 'profile_view').length;
-    
-    console.log(`Stats: total=${total}, uniques=${uniqueVisitors}, contacts=${contacts}, shares=${shares}`);
-    
-    document.getElementById('stat-total').textContent = total;
+    const LIMIT = 2000;
+    const views  = visits.filter(v => v.type === 'profile_view');
+    const saves  = visits.filter(v => v.type === 'vcard_download');
+    const clicks = visits.filter(v => typeof v.type === 'string' && v.type.startsWith('click_'));
+    const xchg   = clicks.filter(v => v.type === 'click_xchg' || v.type === 'click_contact_form').length;
+    const scans  = views.filter(v => v.via === 'scan').length;
+    const uniqueVisitors = new Set(visits.map(v => v.visitorId).filter(x => x && x !== 'inconnu')).size;
+    const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+    const cut = visits.length >= LIMIT ? ` (${LIMIT} derniers événements)` : '';
+
+    document.getElementById('stat-views').textContent  = views.length;
     document.getElementById('stat-unique').textContent = uniqueVisitors;
-    document.getElementById('stat-contacts').textContent = contacts;
-    document.getElementById('stat-shares').textContent = shares;
+    document.getElementById('stat-saves').textContent  = saves.length;
+    document.getElementById('stat-clicks').textContent = clicks.length;
 
-    document.getElementById('stat-total-sub').textContent = total > 0 ? `sur ${days} jours` : 'aucune visite';
+    document.getElementById('stat-views-sub').textContent  = views.length > 0 ? `dont ${plural(scans, 'scan')} NFC / QR${cut}` : 'aucun scan sur la période';
     document.getElementById('stat-unique-sub').textContent = uniqueVisitors > 0 ? 'visiteurs distincts' : '';
-    document.getElementById('stat-contacts-sub').textContent = contacts > 0 ? 'interactions contact' : '';
-    document.getElementById('stat-shares-sub').textContent = shares > 0 ? 'téléchargements/partages' : '';
+    document.getElementById('stat-saves-sub').textContent  = saves.length > 0 ? 'bouton « Enregistrer »' : 'aucun enregistrement';
+    document.getElementById('stat-clicks-sub').textContent = clicks.length > 0 ? `dont ${plural(xchg, 'échange')} / message` : '';
 
-    buildChart(visits, days);
-    buildSources(visits);
+    buildChart(views, days);
+    buildSources(views);
     buildRecentVisits(visits.slice(0, 15));
 
   } catch(e) {
     console.error('Erreur chargement analytics:', e);
-    ['stat-total','stat-unique','stat-contacts','stat-shares'].forEach(id =>
+    ['stat-views','stat-unique','stat-saves','stat-clicks'].forEach(id =>
       document.getElementById(id).textContent = '0');
     buildChart([], days);
     buildSources([]);
@@ -696,7 +695,7 @@ function buildChart(visits, days) {
     wrap.className = 'bar-wrap';
     wrap.innerHTML = `
       <div class="bar" style="height: ${Math.max(pct, 2)}%">
-        <span class="bar-tooltip">${map[key]} visite${map[key] > 1 ? 's' : ''} — ${lbl}</span>
+        <span class="bar-tooltip">${map[key]} scan${map[key] > 1 ? 's' : ''} / vue${map[key] > 1 ? 's' : ''} — ${lbl}</span>
       </div>
       <span class="bar-label">${shown.includes(key) ? lbl : ''}</span>`;
     area.appendChild(wrap);
@@ -708,6 +707,7 @@ function buildSources(visits) {
   visits.forEach(v => {
     let src = v.source || 'Direct';
     if (src === '') src = 'Direct';
+    if (src === 'Direct' && v.via === 'scan') src = 'Scan NFC / QR';
     if (src.includes('google')) src = 'Google';
     if (src.includes('facebook')) src = 'Facebook';
     if (src.includes('linkedin')) src = 'LinkedIn';
@@ -750,15 +750,18 @@ function buildRecentVisits(visits) {
     let device = v.device || 'Web';
     let typeLabel = '';
     
-    if (v.type === 'profile_view') typeLabel = '👁️ Vue';
-    else if (v.type === 'click_phone') typeLabel = '📞 Téléphone';
-    else if (v.type === 'click_email') typeLabel = '✉️ Email';
-    else if (v.type === 'click_website') typeLabel = '🌐 Site web';
-    else if (v.type === 'click_social') typeLabel = '📱 Réseau social';
-    else if (v.type === 'vcard_download') typeLabel = '📇 VCard';
+    const LABELS = {
+      profile_view: v.via === 'scan' ? '📲 Scan NFC / QR' : '👁️ Vue',
+      vcard_download: '📇 Contact enregistré',
+      click_phone: '📞 Téléphone', click_email: '✉️ Email', click_website: '🌐 Site web',
+      click_whatsapp: '💬 WhatsApp', click_appointment: '📅 Rendez-vous', click_xchg: '🤝 Échange',
+      click_contact_form: '📝 Formulaire', click_google_review: '⭐ Avis Google',
+    };
+    if (LABELS[v.type]) typeLabel = LABELS[v.type];
+    else if (v.type && v.type.startsWith('click_social_')) typeLabel = '📱 ' + v.type.replace('click_social_', '');
     else if (v.type && v.type.startsWith('click_')) typeLabel = '🔗 Clic';
     else typeLabel = '👁️ Vue';
-    
+
     const source = v.source || 'Direct';
     return `
       <div class="visit-row">
