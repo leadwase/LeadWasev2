@@ -171,10 +171,9 @@ svg.icon-lg { width: 22px; height: 22px; }
   box-shadow: 0 2px 16px rgba(6,36,15,.12);
 }
 .banner-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.banner-mark { width: 46px; height: 38px; flex-shrink: 0; }
 .banner-wordmark {
-  font-size: clamp(21px, 2.4vw, 30px); font-weight: 800; letter-spacing: .5px;
-  text-transform: uppercase; color: #0b3b1f;
+  font-size: clamp(21px, 2.4vw, 30px); font-weight: 800; letter-spacing: 0;
+  color: #0b3b1f;
 }
 .banner-wordmark em { color: var(--green); font-style: normal; }
 .banner-sep { width: 1px; height: 36px; background: #c4cfc7; margin: 0 10px; }
@@ -203,11 +202,9 @@ svg.icon-lg { width: 22px; height: 22px; }
   padding: 10px clamp(14px, 3vw, 24px) 150px;
 }
 .pf-card {
-  background: rgba(255,255,255,.97);
   border-radius: 28px;
   padding: clamp(16px, 2.6vw, 26px);
   border: 1px solid rgba(255,255,255,.9);
-  box-shadow: 0 18px 60px rgba(6,36,15,.16), 0 2px 8px rgba(6,36,15,.06);
 }
 
 /* ─── Identity ─────────────────────────── */
@@ -249,7 +246,7 @@ svg.icon-lg { width: 22px; height: 22px; }
 .pf-job { font-size: clamp(16px, 1.8vw, 20px); color: var(--muted-blue); font-weight: 500; }
 .pf-company-tag {
   display: inline-flex; align-items: center; gap: 8px;
-  font-size: 15px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  font-size: 15px; font-weight: 700; letter-spacing: .3px;
   color: var(--green);
 }
 .pf-company-tag svg { width: 24px; height: 24px; }
@@ -514,7 +511,7 @@ svg.pf-location-icon {
 }
 .pf-footer a {
   font-size: clamp(17px, 2vw, 22px); font-weight: 800; color: var(--navy);
-  text-decoration: none; letter-spacing: .5px; text-transform: uppercase; transition: color .2s;
+  text-decoration: none; letter-spacing: .3px; transition: color .2s;
 }
 .pf-footer a em { color: var(--green); font-style: normal; }
 .pf-footer a:hover { color: var(--green); }
@@ -564,8 +561,7 @@ svg.pf-location-icon {
   .appointment-btn { padding: 0 54px; }
 }
 @media (max-width: 420px) {
-  .banner-mark { width: 36px; height: 30px; }
-  .banner-wordmark { font-size: 19px; }
+    .banner-wordmark { font-size: 19px; }
   .banner-pill { padding: 5px 12px 5px 5px; gap: 7px; }
   .banner-dot { width: 24px; height: 24px; }
   .banner-pill-txt { font-size: 13px; }
@@ -636,11 +632,7 @@ svg.pf-location-icon {
 <!-- ── Banner ─────────────────────────── -->
 <header class="banner">
   <a class="banner-logo" href="/">
-    <svg class="banner-mark" viewBox="0 0 52 40" aria-hidden="true">
-      <defs><linearGradient id="lm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#0e6a30"/></linearGradient></defs>
-      <path d="M4 6 L16 34 L26 13 L36 34 L48 6" fill="none" stroke="url(#lm)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <span class="banner-wordmark">LEAD<em>WASE</em></span>
+    <span class="banner-wordmark">Lead<em>Wase</em></span>
     <span class="banner-sep"></span>
     <span class="banner-sub">Digital Identity</span>
   </a>
