@@ -51,7 +51,7 @@ service cloud.firestore {
       }
       function validValues() {
         return str('firstName', 100) && str('lastName', 100) && str('jobTitle', 150) && str('company', 150)
-          && str('phone', 40) && str('email', 150) && str('website', 300) && str('whatsapp', 60) && str('bio', 2000)
+          && str('phone', 40) && str('email', 150) && str('website', 300) && str('whatsapp', 60) && str('bio', 10000)
           && str('photoURL', 700000)
           && str('linkedin', 300) && str('instagram', 300) && str('tiktok', 300) && str('facebook', 300)
           && str('youtube', 300) && str('twitter', 300)

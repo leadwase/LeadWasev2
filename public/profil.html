@@ -78,6 +78,7 @@
   </symbol>
 </svg>
 
+<link rel="stylesheet" href="/css/bio.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -675,7 +676,7 @@ svg.pf-location-icon {
   </div>
 
   <!-- Bio -->
-  <div class="pf-bio a2" id="pf-bio" style="display:none"></div>
+  <div class="pf-bio bio-rich a2" id="pf-bio" style="display:none"></div>
 
   <!-- Location (Business) -->
   <div class="pf-location a2" id="pf-location">
@@ -867,6 +868,7 @@ svg.pf-location-icon {
 </div>
 
 <script type="module">
+import { renderBio } from '/js/bio-sanitize.js';
 // Aucun accès direct à la base depuis cette page : tout passe par l'API (profil filtré, suivi côté serveur).
 // Lien public opaque : /p/<slug>. Les anciens liens ?id=LW-xxxxx (cartes NFC déjà gravées) restent valides :
 // après chargement, l'adresse affichée est réécrite en /p/<slug> pour ne plus montrer l'identifiant.
@@ -1021,7 +1023,7 @@ async function load(ident) {
     // Bio
     if (p.bio?.trim()) {
       const el = document.getElementById('pf-bio');
-      el.textContent = p.bio;
+      el.innerHTML = renderBio(p.bio);
       el.style.display = 'block';
     }
 

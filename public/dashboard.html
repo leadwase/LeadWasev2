@@ -8,6 +8,7 @@
 <title>Mon profil — LeadWase</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/app-dashboard.css">
+<link rel="stylesheet" href="css/bio.css">
 <style>
   /* ── Mise en page uniquement — aucune couleur ajoutée ici ── */
   .app-content { display: block; padding: 28px; align-items: normal; justify-content: normal; }
@@ -160,7 +161,7 @@
             <div class="edit-grid edit-solo" style="margin-top:12px">
               <div class="f-group"><label class="f-label">Site web</label><input class="f-input" type="url" id="e-web" placeholder="https://monsite.com"></div>
               <div class="f-group"><label class="f-label">WhatsApp (numéro)</label><input class="f-input" type="tel" id="e-wa" placeholder="+229 XX XX XX XX"></div>
-              <div class="f-group"><label class="f-label">Bio</label><textarea class="f-textarea" id="e-bio" placeholder="Décrivez votre activité..."></textarea></div>
+              <div class="f-group"><label class="f-label">Bio</label><div id="e-bio-host"></div><div class="f-hint">Mise en forme comme dans Word : gras, couleurs, listes, liens, titres… Elle s'affiche telle quelle sur votre profil public.</div></div>
             </div>
             <button class="save-btn" onclick="saveProfile()">Enregistrer les modifications</button>
           </div>
@@ -328,6 +329,7 @@
 <script type="module">
 import { initDashboardAuth, toast, getPublicCode } from './js/dashboard-shared.js';
 import { initPrices } from './js/prices.js';
+import { mountBioEditor } from './js/bio-editor.js';
 initPrices();
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 import { auth, db } from './js/dashboard-shared.js';
@@ -462,9 +464,14 @@ window.toggleReviewPreview = (val) => {
 };
 
 // ── Sauvegarde profil ────────────────────────────────────────────────────────
+const bioEditor = mountBioEditor(document.getElementById('e-bio-host'));
+
 window.saveProfile = async () => {
   try {
     if (!lwId) throw new Error("lwId manquant");
+    const bioErr = bioEditor.validate();
+    if (bioErr) throw new Error(bioErr);
+    const bioHtml = bioEditor.getHTML();
     const payload = {
       firstName: document.getElementById('e-first').value.trim(),
       lastName:  document.getElementById('e-last').value.trim(),
@@ -474,7 +481,7 @@ window.saveProfile = async () => {
       email:     document.getElementById('e-email').value.trim(),
       website:   document.getElementById('e-web').value.trim(),
       whatsapp:  document.getElementById('e-wa').value.trim(),
-      bio:       document.getElementById('e-bio').value.trim(),
+      bio:       bioHtml,
       updatedAt: new Date(),
     };
     await updateDoc(doc(db, 'profiles', lwId), payload);
@@ -588,7 +595,7 @@ initDashboardAuth(({ p, lwId: id, plan, isPro, isBusiness }) => {
     document.getElementById('e-' + k).value = [p.firstName, p.lastName, p.jobTitle, p.company, p.phone, p.email][i] || '');
   document.getElementById('e-web').value = p.website || '';
   document.getElementById('e-wa').value  = p.whatsapp || '';
-  document.getElementById('e-bio').value = p.bio || '';
+  bioEditor.setHTML(p.bio || '');
 
   if (isPro) {
     document.getElementById('locked-sec').style.display    = 'none';

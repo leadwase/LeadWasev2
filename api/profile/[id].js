@@ -4,6 +4,7 @@ import { getAuth } from 'firebase-admin/auth';
 import PDFDocument from 'pdfkit';
 import crypto from 'crypto';
 import { limitOrReject } from '../../lib/rateLimit.js';
+import { renderBio, bioToText } from '../../public/js/bio-sanitize.js';
 
 if (!getApps().length) {
   initializeApp({ credential: cert({
@@ -1338,6 +1339,8 @@ const PUBLIC_PROFILE_FIELDS = [
 function toPublicProfile(data) {
   const out = {};
   for (const k of PUBLIC_PROFILE_FIELDS) if (data[k] !== undefined) out[k] = data[k];
+  // Bio riche : toujours nettoyée côté serveur (liste blanche), quoi qu'il y ait en base.
+  if (typeof data.bio === 'string') { out.bio = renderBio(data.bio); out.bioText = bioToText(data.bio); }
   return out;
 }
 

@@ -1,0 +1,73 @@
+/* ─── Contenu riche (éditeur + profil public) ─────────────────────────────
+   Restaure listes, titres, citations… que les resets globaux (* {margin:0;padding:0}) écrasent. */
+.bio-rich { overflow-wrap: anywhere; word-break: normal; white-space: normal; }
+.bio-rich p, .bio-rich div { margin: 0 0 .65em; }
+.bio-rich > :last-child { margin-bottom: 0; }
+.bio-rich h1, .bio-rich h2, .bio-rich h3, .bio-rich h4 { font-weight: 800; line-height: 1.25; margin: .2em 0 .5em; }
+.bio-rich h1 { font-size: 1.55em; }
+.bio-rich h2 { font-size: 1.3em; }
+.bio-rich h3 { font-size: 1.12em; }
+.bio-rich h4 { font-size: 1em; }
+.bio-rich ul, .bio-rich ol { margin: .4em 0 .7em; padding-left: 1.6em; }
+.bio-rich ul { list-style: disc outside; }
+.bio-rich ul ul { list-style: circle outside; }
+.bio-rich ol { list-style: decimal outside; }
+.bio-rich li { display: list-item; margin: .2em 0; }
+.bio-rich li > ul, .bio-rich li > ol { margin: .2em 0 .2em; }
+.bio-rich blockquote { margin: .6em 0; padding: .35em 0 .35em 1em; border-left: 3px solid #4caf75; background: rgba(76,175,117,.07); border-radius: 0 8px 8px 0; }
+.bio-rich a { color: #167a3c; text-decoration: underline; text-underline-offset: 2px; }
+.bio-rich a:hover { color: #0e6a30; }
+.bio-rich hr { border: 0; border-top: 1px solid #b6d9c2; margin: .9em 0; }
+.bio-rich pre, .bio-rich code { font-family: 'Courier New', Courier, monospace; }
+.bio-rich pre { background: rgba(0,0,0,.05); padding: .6em .8em; border-radius: 8px; white-space: pre-wrap; margin: .5em 0; }
+.bio-rich code { background: rgba(0,0,0,.06); padding: .05em .3em; border-radius: 4px; }
+.bio-rich mark { background: #fff59d; color: inherit; padding: 0 .1em; }
+.bio-rich strong, .bio-rich b { font-weight: 800; }
+.bio-rich em, .bio-rich i { font-style: italic; }
+.bio-rich u { text-decoration: underline; }
+.bio-rich s, .bio-rich strike, .bio-rich del { text-decoration: line-through; }
+.bio-rich sub { vertical-align: sub; font-size: .75em; }
+.bio-rich sup { vertical-align: super; font-size: .75em; }
+
+/* ─── Éditeur (tableau de bord) ───────────────────────────────────────── */
+.bio-ed { border: 1px solid var(--gray5, #e5e5ea); border-radius: 8px; background: #fff; }
+.bio-ed:focus-within { border-color: var(--green3, #4caf75); box-shadow: 0 0 0 3px rgba(76,175,117,.15); }
+.bio-tb { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px; background: #f6f8f6; border-bottom: 1px solid var(--gray5, #e5e5ea); border-radius: 8px 8px 0 0; }
+.bio-grp { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding-right: 10px; border-right: 1px solid #dfe5e0; }
+.bio-grp:last-child { border-right: 0; padding-right: 0; }
+.bio-btn { min-width: 32px; height: 32px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #2b3a31; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; transition: background .15s, border-color .15s; }
+.bio-btn:hover { background: #e7efe9; }
+.bio-btn.on { background: #d6ecdd; border-color: #9fd1b0; color: #14633a; }
+.bio-btn sub, .bio-btn sup { font-size: 10px; }
+.bio-ico-a { border-bottom: 3px solid #e53935; line-height: 1; padding: 0 2px; }
+.bio-ico-hl { background: #fff59d; padding: 1px 3px; border-radius: 3px; font-size: 13px; }
+.bio-sel { height: 32px; max-width: 130px; padding: 0 4px; border: 1px solid #d5ddd7; border-radius: 6px; background: #fff; color: #2b3a31; font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; }
+.bio-sel-size, .bio-sel-lh, .bio-sel-case { max-width: 96px; }
+.bio-area { position: relative; min-height: 190px; max-height: 520px; overflow-y: auto; resize: vertical; padding: 14px 16px; outline: none; font: 400 16px/1.55 Inter, system-ui, sans-serif; color: #0b1330; }
+.bio-area.is-empty::before { content: attr(data-placeholder); position: absolute; left: 16px; top: 14px; right: 16px; color: #9aa5a0; pointer-events: none; }
+.bio-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; padding: 6px 12px 8px; border-top: 1px solid #eef1ee; font: 12px Inter, system-ui, sans-serif; color: #8e8e93; }
+.bio-count.over { color: #c62828; font-weight: 700; }
+.bio-pop { position: absolute; top: 38px; left: 0; z-index: 30; min-width: 220px; padding: 10px; background: #fff; border: 1px solid #d5ddd7; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+.bio-pop[hidden] { display: none; }
+.bio-colors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 8px; }
+.bio-sw { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(0,0,0,.18); cursor: pointer; }
+.bio-sw:hover { transform: scale(1.12); }
+.bio-custom { display: flex; align-items: center; gap: 8px; font: 13px Inter, system-ui, sans-serif; color: #2b3a31; margin-bottom: 8px; }
+.bio-custom input { width: 40px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
+.bio-none, .bio-ok { width: 100%; padding: 7px 10px; border: 1px solid #d5ddd7; border-radius: 6px; background: #f6f8f6; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
+.bio-ok { background: #1a7a3c; border-color: #1a7a3c; color: #fff; margin-top: 8px; }
+.bio-pop-link { width: 290px; }
+.bio-in { display: block; width: 100%; margin-bottom: 6px; padding: 8px 10px; border: 1px solid #d5ddd7; border-radius: 6px; font: 14px Inter, system-ui, sans-serif; }
+.bio-in[hidden] { display: none; }
+.bio-err { color: #c62828; font: 12px Inter, system-ui, sans-serif; }
+.bio-pop-emoji { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; width: 260px; }
+.bio-em { width: 32px; height: 32px; border: 0; border-radius: 6px; background: none; font-size: 20px; cursor: pointer; }
+.bio-em:hover { background: #e7efe9; }
+@media (max-width: 640px) {
+  .bio-tb { gap: 6px; padding: 6px; }
+  .bio-grp { padding-right: 6px; }
+  .bio-btn { min-width: 36px; height: 36px; }
+  .bio-sel { height: 36px; }
+  .bio-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; }
+  .bio-pop-link, .bio-pop-emoji { width: auto; }
+}
