@@ -748,28 +748,11 @@ async function buyExtraCard(req, res, leadwaseId) {
   const payRef = await db.collection('payments').add({
     orderId: orderRef.id, amount, status: 'pending', createdAt: new Date(),
   });
+  await orderRef.update({ paymentId: payRef.id });
 
-  const GW_URL = 'https://paymentgateway.lfdweb.com';
-  const SITE   = process.env.SITE_URL || 'https://leadwase.com';
-  const gRes = await fetch(`${GW_URL}/api/gateway/generate-link`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.GATEWAY_API_KEY },
-    body: JSON.stringify({
-      amount, country: 'bj',
-      description: `LeadWase — ${quantity} carte${quantity > 1 ? 's' : ''} employé supplémentaire${quantity > 1 ? 's' : ''} (${profile.company || leadwaseId})`,
-      origin: SITE, sendWebhook: true,
-      metadata: { transactionId: payRef.id, orderId: orderRef.id, origin: SITE, sendWebhook: true },
-    }),
-  });
-  const gData = await gRes.json().catch(() => null);
-  if (!gRes.ok || !gData?.pid || !gData?.url) {
-    await orderRef.update({ status: 'gateway_error' });
-    return res.status(502).json({ success: false, error: "Impossible de générer le lien de paiement" });
-  }
-  await payRef.update({ pid: gData.pid, payUrl: gData.url });
-  await orderRef.update({ paymentId: payRef.id, pid: gData.pid });
-
-  res.json({ success: true, payUrl: gData.url, amount, quantity, unitPrice });
+  // Le paiement proprement dit (choix Mobile Money / carte) se fait ensuite
+  // côté client via POST /api/webhook/payment?action=initiate avec ce paymentId.
+  res.json({ success: true, paymentId: payRef.id, orderId: orderRef.id, amount, quantity, unitPrice });
 }
 
 async function listTeam(req, res, leadwaseId) {

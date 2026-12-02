@@ -217,6 +217,7 @@
   </div>
 </div>
 
+<script src="js/feexpay-checkout.js"></script>
 <script type="module">
 import { auth, db } from './js/firebase-config.js';
 import { loadPrices, applyPrices } from './js/prices.js';
@@ -266,9 +267,14 @@ window.subscribeTeam = async plan => {
       body:    JSON.stringify({ plan, scope: 'team' }),
     });
     const d = await r.json();
-    if (d.payUrl) {
+    if (d.success && d.paymentId) {
       sessionStorage.setItem('last_subscription_id', d.subscriptionId);
-      window.location.href = d.payUrl;
+      LeadWaseCheckout.open({
+        paymentId: d.paymentId,
+        amount: d.amount,
+        onSuccess: () => { window.location.href = `thank.html?subscriptionId=${encodeURIComponent(d.subscriptionId)}`; },
+        onCancel: () => { btn.disabled = false; btn.textContent = label; },
+      });
     } else {
       showErrPopup('Erreur : ' + (d.error || "Impossible de créer l'abonnement"));
       btn.disabled = false; btn.textContent = label;
@@ -482,10 +488,14 @@ window.subscribe = async plan => {
     });
     const d = await r.json();
 
-    if (d.payUrl) {
-      // Stocker l'ID avant de partir vers la gateway
+    if (d.success && d.paymentId) {
       sessionStorage.setItem('last_subscription_id', d.subscriptionId);
-      window.location.href = d.payUrl;
+      LeadWaseCheckout.open({
+        paymentId: d.paymentId,
+        amount: d.amount,
+        onSuccess: () => { window.location.href = `thank.html?subscriptionId=${encodeURIComponent(d.subscriptionId)}`; },
+        onCancel: () => { btn.disabled = false; btn.textContent = plan === 'pro' ? 'Passer au Pro →' : 'Choisir Business →'; },
+      });
     } else {
       showErrPopup('Erreur : ' + (d.error || "Impossible de créer l'abonnement"));
       btn.disabled  = false;

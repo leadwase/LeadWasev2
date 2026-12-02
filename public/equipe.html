@@ -221,6 +221,7 @@
   </div>
 </div>
 
+<script src="js/feexpay-checkout.js"></script>
 <script type="module">
 import { initDashboardAuth, toast, auth, confirmDialog } from './js/dashboard-shared.js';
 
@@ -352,7 +353,13 @@ document.getElementById('order-pay-btn').addEventListener('click', async () => {
       btn.disabled = false; btn.textContent = 'Demander un devis';
       return;
     }
-    window.location.href = d.payUrl;
+    document.getElementById('order-overlay').classList.remove('open');
+    LeadWaseCheckout.open({
+      paymentId: d.paymentId,
+      amount: d.amount,
+      onSuccess: () => { toast('Paiement confirmé — vos cartes employé sont en cours de création.', 'success'); setTimeout(() => location.reload(), 1500); },
+      onCancel: () => { btn.disabled = false; btn.textContent = 'Payer maintenant'; },
+    });
   } catch (e) {
     err.textContent = e.message;
     btn.disabled = false; btn.textContent = quoteMode ? 'Demander un devis' : 'Payer maintenant';
