@@ -39,7 +39,7 @@ service cloud.firestore {
       // Seuls ces champs sont modifiables par l'utilisateur, selon son offre.
       // (plan, firebaseUid, leadwaseId, isTeamOwner, teamMembers, pricePerCard, disabled, publicSlug… : API uniquement)
       function allowedKeys() {
-        return ['firstName', 'lastName', 'jobTitle', 'company', 'phone', 'email', 'website', 'whatsapp', 'bio', 'updatedAt']
+        return ['firstName', 'lastName', 'jobTitle', 'company', 'phone', 'email', 'website', 'whatsapp', 'bio', 'theme', 'updatedAt']
           .concat(isPaid() ? ['photoURL', 'linkedin', 'instagram', 'tiktok', 'facebook', 'youtube', 'twitter'] : [])
           .concat(isBusiness() ? ['location', 'locationLat', 'locationLng', 'rdvLink', 'rdvLabel', 'googleReview',
                                   'googlePlaceId', 'contactMessage', 'contactActive', 'contactFields'] : []);
@@ -52,6 +52,8 @@ service cloud.firestore {
       function validValues() {
         return str('firstName', 100) && str('lastName', 100) && str('jobTitle', 150) && str('company', 150)
           && str('phone', 40) && str('email', 150) && str('website', 300) && str('whatsapp', 60) && str('bio', 10000)
+          && (!('theme' in request.resource.data)
+              || (request.resource.data.theme is map && request.resource.data.theme.size() <= 20))
           && str('photoURL', 700000)
           && str('linkedin', 300) && str('instagram', 300) && str('tiktok', 300) && str('facebook', 300)
           && str('youtube', 300) && str('twitter', 300)

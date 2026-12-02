@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/app-dashboard.css">
 <link rel="stylesheet" href="css/bio.css">
+<link rel="stylesheet" href="css/theme.css">
 <style>
   /* ── Mise en page uniquement — aucune couleur ajoutée ici ── */
   .app-content { display: block; padding: 28px; align-items: normal; justify-content: normal; }
@@ -164,6 +165,13 @@
               <div class="f-group"><label class="f-label">Bio</label><div id="e-bio-host"></div><div class="f-hint">Mise en forme comme dans Word : gras, couleurs, listes, liens, titres… Elle s'affiche telle quelle sur votre profil public.</div></div>
             </div>
             <button class="save-btn" onclick="saveProfile()">Enregistrer les modifications</button>
+          </div>
+
+          <div class="edit-sec" id="theme-sec">
+            <h3>🎨 Apparence de mon profil</h3>
+            <div class="f-hint" style="margin:0 0 6px">Choisissez un thème ou personnalisez chaque couleur : fond, vagues, boutons, blocs, textes. Le résultat s'affiche sur votre profil public après enregistrement.</div>
+            <div id="theme-host"></div>
+            <button class="save-btn" onclick="saveTheme()" style="margin-top:16px">Enregistrer l'apparence</button>
           </div>
           </div>
         </div>
@@ -330,6 +338,7 @@
 import { initDashboardAuth, toast, getPublicCode } from './js/dashboard-shared.js';
 import { initPrices } from './js/prices.js';
 import { mountBioEditor } from './js/bio-editor.js';
+import { mountThemeEditor } from './js/theme-editor.js';
 initPrices();
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 import { auth, db } from './js/dashboard-shared.js';
@@ -465,6 +474,7 @@ window.toggleReviewPreview = (val) => {
 
 // ── Sauvegarde profil ────────────────────────────────────────────────────────
 const bioEditor = mountBioEditor(document.getElementById('e-bio-host'));
+const themeEditor = mountThemeEditor(document.getElementById('theme-host'));
 
 window.saveProfile = async () => {
   try {
@@ -490,6 +500,22 @@ window.saveProfile = async () => {
   } catch (e) {
     console.error('Erreur:', e);
     toast('Erreur : ' + e.message, 'error');
+  }
+};
+
+// ── Sauvegarde de l'apparence (couleurs du profil) ───────────────────────────
+window.saveTheme = async () => {
+  try {
+    if (!lwId) throw new Error("lwId manquant");
+    const theme = themeEditor.getTheme();
+    await updateDoc(doc(db, 'profiles', lwId), { theme, updatedAt: new Date() });
+    currentProfileData = { ...currentProfileData, theme };
+    toast('Apparence enregistrée !', 'success');
+  } catch (e) {
+    console.error('Erreur:', e);
+    toast(e.code === 'permission-denied'
+      ? "Enregistrement refusé : les règles Firestore doivent autoriser le champ « theme »."
+      : 'Erreur : ' + e.message, 'error');
   }
 };
 
@@ -596,6 +622,7 @@ initDashboardAuth(({ p, lwId: id, plan, isPro, isBusiness }) => {
   document.getElementById('e-web').value = p.website || '';
   document.getElementById('e-wa').value  = p.whatsapp || '';
   bioEditor.setHTML(p.bio || '');
+  themeEditor.setTheme(p.theme);
 
   if (isPro) {
     document.getElementById('locked-sec').style.display    = 'none';

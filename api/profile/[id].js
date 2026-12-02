@@ -5,6 +5,7 @@ import PDFDocument from 'pdfkit';
 import crypto from 'crypto';
 import { limitOrReject } from '../../lib/rateLimit.js';
 import { renderBio, bioToText } from '../../public/js/bio-sanitize.js';
+import { sanitizeTheme } from '../../public/js/theme.js';
 
 if (!getApps().length) {
   initializeApp({ credential: cert({
@@ -1341,6 +1342,8 @@ function toPublicProfile(data) {
   for (const k of PUBLIC_PROFILE_FIELDS) if (data[k] !== undefined) out[k] = data[k];
   // Bio riche : toujours nettoyée côté serveur (liste blanche), quoi qu'il y ait en base.
   if (typeof data.bio === 'string') { out.bio = renderBio(data.bio); out.bioText = bioToText(data.bio); }
+  // Thème : uniquement des couleurs hexadécimales connues (jamais de CSS libre).
+  out.theme = sanitizeTheme(data.theme);
   return out;
 }
 
