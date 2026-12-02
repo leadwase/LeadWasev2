@@ -84,9 +84,9 @@ async function denormalizeReference(pay, reference) {
   if (pay.subscriptionId) await db.collection('subscriptions').doc(pay.subscriptionId).update({ feexpayReference: reference }).catch(() => {});
 }
 
-async function propagateGatewayError(pay) {
-  if (pay.orderId) await db.collection('orders').doc(pay.orderId).update({ status: 'gateway_error' }).catch(() => {});
-  if (pay.subscriptionId) await db.collection('subscriptions').doc(pay.subscriptionId).update({ status: 'gateway_error' }).catch(() => {});
+async function propagateFeexpayError(pay) {
+  if (pay.orderId) await db.collection('orders').doc(pay.orderId).update({ status: 'feexpay_error' }).catch(() => {});
+  if (pay.subscriptionId) await db.collection('subscriptions').doc(pay.subscriptionId).update({ status: 'feexpay_error' }).catch(() => {});
 }
 
 // ── action=initiate ────────────────────────────────────────────────────────────────────
@@ -126,8 +126,8 @@ async function actionInitiate(req, res) {
     });
     if (!result.ok || !result.paymentUrl) console.error('[payment/initiate:card] FeexPay a refusé la demande', JSON.stringify(result.raw));
     if (!result.ok || !result.paymentUrl) {
-      await payRef.update({ status: 'gateway_error', gatewayResponse: JSON.stringify(result.raw).slice(0, 500), updatedAt: new Date() });
-      await propagateGatewayError(pay);
+      await payRef.update({ status: 'feexpay_error', feexpayResponse: JSON.stringify(result.raw).slice(0, 500), updatedAt: new Date() });
+      await propagateFeexpayError(pay);
       return res.status(502).json({ success: false, error: result.message || 'FeexPay a refusé la demande.' });
     }
     await payRef.update({
@@ -160,14 +160,14 @@ async function actionInitiate(req, res) {
     feexpayReference: result.reference,
     requiresOtp: result.requiresOtp,
     phoneNumber, firstName, lastName, description,
-    lastGatewayStatus: result.status,
+    lastFeexpayStatus: result.status,
     updatedAt: new Date(),
   });
   await denormalizeReference(pay, result.reference);
 
   if (!result.ok) {
-    await payRef.update({ status: 'gateway_error' });
-    await propagateGatewayError(pay);
+    await payRef.update({ status: 'feexpay_error' });
+    await propagateFeexpayError(pay);
     return res.status(502).json({ success: false, error: result.message || 'FeexPay a refusé la demande.' });
   }
 
@@ -214,7 +214,7 @@ async function actionConfirmOtp(req, res) {
     result = await confirmBmoOtp({ reference: pay.feexpayReference, otp });
   }
 
-  await payRef.update({ lastGatewayStatus: result.status, updatedAt: new Date() });
+  await payRef.update({ lastFeexpayStatus: result.status, updatedAt: new Date() });
 
   if (!result.ok) {
     return res.status(502).json({ success: false, error: result.message || 'Code invalide ou expiré' });

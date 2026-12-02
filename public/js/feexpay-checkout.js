@@ -290,7 +290,7 @@
           const d = await r.json();
           if (!d.success) return;
           if (d.status === 'success') return screenSuccess();
-          if (d.status === 'failed' || d.status === 'gateway_error') return screenFailure();
+          if (d.status === 'failed' || d.status === 'feexpay_error' || d.status === 'gateway_error') return screenFailure();
           const elapsed = Date.now() - state.pollStart;
           if (elapsed > 60000) {
             const msgEl = modal.querySelector('#fpay-wait-msg');

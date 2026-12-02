@@ -169,7 +169,7 @@ window.loadPayments = async () => {
     }).join('');
 
     const successes = pays.filter(p => p.status === 'success' || p.status === 'paid');
-    const failures  = pays.filter(p => ['failed','payment_failed','gateway_error'].includes(p.status));
+    const failures  = pays.filter(p => ['failed','payment_failed','feexpay_error','gateway_error'].includes(p.status));
     const totalAmt  = successes.reduce((s,p) => s + (p.amount||0), 0);
     document.getElementById('pay-total-amount').textContent  = fmtNum(totalAmt);
     document.getElementById('pay-success-count').textContent = successes.length;

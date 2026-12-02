@@ -103,14 +103,14 @@
 import { initAuth, api, fmtDateTime, toast, setNotifBadge } from './js/admin-shared.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ICONS = { b2b: '📋', order_paid: '📦', provision_error: '🛠️', payment_failed: '💳', gateway_error: '⚠️',
+const ICONS = { b2b: '📋', order_paid: '📦', provision_error: '🛠️', payment_failed: '💳', feexpay_error: '⚠️',
   sub_expiring: '⏳', sub_overdue: '🔄', sub_expired: '⌛', sub_new: '🎉' };
 const FILTERS = [
   { key: 'all',    label: 'Tout',          test: () => true },
   { key: 'action', label: 'À traiter',     test: n => n.level === 'action' },
   { key: 'unread', label: 'Non lues',      test: n => n.unread },
   { key: 'orders', label: 'Commandes',     test: n => ['b2b', 'order_paid', 'provision_error'].includes(n.type) },
-  { key: 'pay',    label: 'Paiements',     test: n => ['payment_failed', 'gateway_error'].includes(n.type) },
+  { key: 'pay',    label: 'Paiements',     test: n => ['payment_failed', 'feexpay_error'].includes(n.type) },
   { key: 'subs',   label: 'Abonnements',   test: n => n.type.startsWith('sub_') },
 ];
 let all = [], filter = 'all';
@@ -160,7 +160,7 @@ async function load() {
     all = d.notifications || [];
     document.getElementById('st-action').textContent = d.actionCount;
     document.getElementById('st-unread').textContent = d.unread;
-    document.getElementById('st-pay').textContent = all.filter(n => n.type === 'payment_failed' || n.type === 'gateway_error').length;
+    document.getElementById('st-pay').textContent = all.filter(n => n.type === 'payment_failed' || n.type === 'feexpay_error').length;
     document.getElementById('st-sub').textContent = all.filter(n => n.type === 'sub_expiring' || n.type === 'sub_overdue').length;
     setNotifBadge(d.unread);
     render();

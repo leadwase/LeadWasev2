@@ -184,8 +184,8 @@ async function getNotifications(req, res, decoded) {
     } else if (o.status === 'payment_failed' && now - created <= 30 * DAY) {
       add({ id: 'payment_failed:o' + d.id, type: 'payment_failed', level: 'warning', title: 'Paiement de commande échoué',
         detail: `${fullName(o)} · ${fcfa(o.amount)}`, date: created, link: 'paiements.html' });
-    } else if (o.status === 'gateway_error' && now - created <= 30 * DAY) {
-      add({ id: 'gateway_error:o' + d.id, type: 'gateway_error', level: 'warning', title: 'Erreur FeexPay',
+    } else if (['feexpay_error', 'gateway_error'].includes(o.status) && now - created <= 30 * DAY) {
+      add({ id: 'feexpay_error:o' + d.id, type: 'feexpay_error', level: 'warning', title: 'Erreur FeexPay',
         detail: `Commande de ${fullName(o)}`, date: created, link: 'commandes.html' });
     }
   });
@@ -224,8 +224,8 @@ async function getNotifications(req, res, decoded) {
       subItems.push({ s, n: { id: 'sub_new:' + d.id, type: 'sub_new', level: 'success', title: `Nouvel abonnement ${planLabel}`,
         date: ms(s.paidAt), link: 'abonnements.html', extra: fcfa(s.amount) } });
     }
-    if (s.status === 'gateway_error' && now - ms(s.createdAt) <= 30 * DAY) {
-      subItems.push({ s, n: { id: 'gateway_error:s' + d.id, type: 'gateway_error', level: 'warning', title: 'Erreur FeexPay sur un abonnement',
+    if (['feexpay_error', 'gateway_error'].includes(s.status) && now - ms(s.createdAt) <= 30 * DAY) {
+      subItems.push({ s, n: { id: 'feexpay_error:s' + d.id, type: 'feexpay_error', level: 'warning', title: 'Erreur FeexPay sur un abonnement',
         date: ms(s.createdAt), link: 'abonnements.html', extra: planLabel } });
     }
   });

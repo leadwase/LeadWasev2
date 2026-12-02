@@ -37,11 +37,11 @@ export function fmtDateTime(v) {
 export function fmtNum(n) { return (n || 0).toLocaleString('fr-FR'); }
 export function badge(s) {
   const map = { pending: 'b-pending', paid: 'b-paid', delivered: 'b-delivered', failed: 'b-failed',
-    success: 'b-success', payment_failed: 'b-failed', gateway_error: 'b-failed',
+    success: 'b-success', payment_failed: 'b-failed', feexpay_error: 'b-failed', gateway_error: 'b-failed',
     active: 'b-paid', free: 'b-pending', b2b_pending: 'b-encours', b2b_done: 'b-delivered',
     cancelled: 'b-failed', expired: 'b-failed' };
   const labels = { pending: 'EN ATTENTE', paid: 'PAYÉ', delivered: 'LIVRÉ', failed: 'ÉCHOUÉ',
-    success: 'SUCCÈS', payment_failed: 'ÉCHOUÉ', gateway_error: 'ERREUR',
+    success: 'SUCCÈS', payment_failed: 'ÉCHOUÉ', feexpay_error: 'ERREUR', gateway_error: 'ERREUR',
     active: 'ACTIF', free: 'FREE', b2b_pending: 'EN COURS', b2b_done: 'TRAITÉ',
     cancelled: 'ANNULÉ', expired: 'EXPIRÉ' };
   return `<span class="badge ${map[s] || 'b-pending'}">${labels[s] || s || '—'}</span>`;

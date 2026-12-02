@@ -219,19 +219,19 @@ svg.icon-lg { width: 22px; height: 22px; }
 
 /* ─── Identity ─────────────────────────── */
 .pf-identity {
-  display: flex; align-items: center; justify-content: center;
-  gap: clamp(18px, 3vw, 36px);
-  margin: 2px 0 18px;
+  display: flex; align-items: center; justify-content: flex-start;
+  gap: clamp(16px, 3vw, 30px);
+  margin: 2px 0 18px; padding: 0 clamp(2px, 1.5vw, 12px);
 }
 .pf-av-wrap { position: relative; flex-shrink: 0; padding-bottom: 10px; }
 .pf-av {
-  width: clamp(96px, 11vw, 120px); height: clamp(96px, 11vw, 120px);
+  width: clamp(88px, 14vw, 128px); height: clamp(88px, 14vw, 128px);
   border-radius: 50%;
   background: linear-gradient(145deg, var(--t-wave-to) 0%, color-mix(in srgb, var(--t-wave-from) 22%, var(--t-wave-to)) 60%, var(--green) 135%);
-  border: 3px solid var(--t-bg);
+  border: 4px solid #fff;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 40px; color: var(--t-on-wave);
-  box-shadow: 0 8px 28px rgba(0,0,0,.28), 0 0 0 2px rgba(34,197,94,.35);
+  font-weight: 800; font-size: clamp(30px, 5vw, 44px); color: var(--t-on-wave);
+  box-shadow: 0 8px 26px rgba(0,0,0,.2);
   position: relative; overflow: hidden;
 }
 .pf-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: none; }
@@ -243,17 +243,16 @@ svg.icon-lg { width: 22px; height: 22px; }
 }
 .pf-info {
   display: flex; flex-direction: column; justify-content: center; gap: 6px;
-  min-width: 0;
-  padding: 6px 0 6px clamp(18px, 3vw, 36px);
-  border-left: 2px solid var(--t-text);
+  min-width: 0; flex: 1 1 auto;
 }
-.pf-name-row { display: flex; align-items: center; gap: 10px; }
+.pf-name-row { display: block; }
 .pf-name {
-  font-size: clamp(24px, 3vw, 32px); font-weight: 800; color: var(--navy);
-  letter-spacing: -.3px; line-height: 1.15; min-width: 0; overflow-wrap: anywhere;
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(27px, 4.4vw, 40px); color: var(--t-text);
+  letter-spacing: -.2px; line-height: 1.12; overflow-wrap: anywhere; display: inline;
 }
-.pf-verified { width: 28px; height: 28px; flex-shrink: 0; }
-.pf-job { font-size: clamp(16px, 1.8vw, 20px); color: var(--muted-blue); font-weight: 500; }
+.pf-verified { display: inline-block; width: .72em; height: .72em; min-width: 20px; min-height: 20px; margin-left: 8px; vertical-align: -.06em; font-size: clamp(27px, 4.4vw, 40px); }
+.pf-job { font-size: clamp(17px, 2.3vw, 22px); color: var(--t-muted); font-weight: 300; letter-spacing: .1px; }
 .pf-company-tag {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 15px; font-weight: 700; letter-spacing: .3px;
@@ -561,9 +560,6 @@ svg.pf-location-icon {
   .banner-sep, .banner-sub { display: none; }
   .pf-wrap { padding-bottom: 120px; }
   .pf-card { border-radius: 22px; }
-  .pf-identity { flex-direction: column; gap: 10px; text-align: center; }
-  .pf-info { border-left: none; padding-left: 0; align-items: center; text-align: center; }
-  .pf-name-row { justify-content: center; }
   .pf-bio { padding: 14px 16px 14px 60px; }
   .pf-bio::before { left: 14px; width: 30px; height: 30px; }
   .pf-location-arrow .mapi { display: none; }
@@ -572,6 +568,7 @@ svg.pf-location-icon {
   .appointment-btn { padding: 0 54px; }
 }
 @media (max-width: 420px) {
+  .pf-identity { gap: 14px; padding: 0 2px; }
     .banner-wordmark { font-size: 19px; }
   .banner-pill { padding: 5px 12px 5px 5px; gap: 7px; }
   .banner-dot { width: 24px; height: 24px; }

@@ -81,7 +81,8 @@
                   <option value="pending">En attente</option>
                   <option value="cancelled">Annulé</option>
                   <option value="expired">Expiré</option>
-                  <option value="gateway_error">Erreur</option>
+                  <option value="feexpay_error">Erreur</option>
+                  <option value="gateway_error">Erreur (anciens)</option>
                 </select>
                 <button class="act-btn btn-view" onclick="loadSubs()">↻ Actualiser</button>
               </div>
@@ -193,8 +194,8 @@ window.loadSubs = async () => {
 attachBulkDelete({
   tbody: document.getElementById('subs-body'),
   route: 'subscriptions?action=delete-subscriptions',
-  deletable: ['pending', 'gateway_error', 'cancelled'],
-  purges: [{ status: 'pending', label: 'En attente' }, { status: 'gateway_error', label: 'Erreur' }, { status: 'cancelled', label: 'Annulé' }],
+  deletable: ['pending', 'feexpay_error', 'gateway_error', 'cancelled'],
+  purges: [{ status: 'pending', label: 'En attente' }, { status: 'feexpay_error', label: 'Erreur' }, { status: 'gateway_error', label: 'Erreur (anciens)' }, { status: 'cancelled', label: 'Annulé' }],
   reload: () => window.loadSubs(),
   noun: 'abonnement',
 });
