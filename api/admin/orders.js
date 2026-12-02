@@ -185,7 +185,7 @@ async function getNotifications(req, res, decoded) {
       add({ id: 'payment_failed:o' + d.id, type: 'payment_failed', level: 'warning', title: 'Paiement de commande échoué',
         detail: `${fullName(o)} · ${fcfa(o.amount)}`, date: created, link: 'paiements.html' });
     } else if (o.status === 'gateway_error' && now - created <= 30 * DAY) {
-      add({ id: 'gateway_error:o' + d.id, type: 'gateway_error', level: 'warning', title: 'Erreur de la passerelle de paiement',
+      add({ id: 'gateway_error:o' + d.id, type: 'gateway_error', level: 'warning', title: 'Erreur FeexPay',
         detail: `Commande de ${fullName(o)}`, date: created, link: 'commandes.html' });
     }
   });
@@ -225,7 +225,7 @@ async function getNotifications(req, res, decoded) {
         date: ms(s.paidAt), link: 'abonnements.html', extra: fcfa(s.amount) } });
     }
     if (s.status === 'gateway_error' && now - ms(s.createdAt) <= 30 * DAY) {
-      subItems.push({ s, n: { id: 'gateway_error:s' + d.id, type: 'gateway_error', level: 'warning', title: 'Erreur passerelle sur un abonnement',
+      subItems.push({ s, n: { id: 'gateway_error:s' + d.id, type: 'gateway_error', level: 'warning', title: 'Erreur FeexPay sur un abonnement',
         date: ms(s.createdAt), link: 'abonnements.html', extra: planLabel } });
     }
   });

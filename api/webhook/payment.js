@@ -128,7 +128,7 @@ async function actionInitiate(req, res) {
     if (!result.ok || !result.paymentUrl) {
       await payRef.update({ status: 'gateway_error', gatewayResponse: JSON.stringify(result.raw).slice(0, 500), updatedAt: new Date() });
       await propagateGatewayError(pay);
-      return res.status(502).json({ success: false, error: result.message || 'La passerelle de paiement a refusé la demande.' });
+      return res.status(502).json({ success: false, error: result.message || 'FeexPay a refusé la demande.' });
     }
     await payRef.update({
       method: 'card', feexpayReference: result.reference, payUrl: result.paymentUrl,
@@ -168,7 +168,7 @@ async function actionInitiate(req, res) {
   if (!result.ok) {
     await payRef.update({ status: 'gateway_error' });
     await propagateGatewayError(pay);
-    return res.status(502).json({ success: false, error: result.message || 'La passerelle de paiement a refusé la demande.' });
+    return res.status(502).json({ success: false, error: result.message || 'FeexPay a refusé la demande.' });
   }
 
   if (!cfg.twoStep && (isSuccessStatus(result.status) || isFailureStatus(result.status))) {
