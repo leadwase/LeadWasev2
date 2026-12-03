@@ -54,6 +54,10 @@
   <symbol id="icon-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
   </symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol>
+  <symbol id="icon-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.5 7.2L3 21l1.8-5.5A8 8 0 1121 12z"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
+  <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <!-- Social brand icons -->
   <symbol id="icon-linkedin" viewBox="0 0 24 24">
     <path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
@@ -170,38 +174,92 @@ svg.icon-lg { width: 22px; height: 22px; }
 .banner {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   height: 66px;
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 0 clamp(16px, 4vw, 64px);
-  transition: background .25s, box-shadow .25s;
+  transition: height .3s ease, background .3s, box-shadow .3s;
+  animation: bannerIn .7s cubic-bezier(.2,.8,.2,1) both;
 }
 .banner.scrolled {
-  background: color-mix(in srgb, var(--t-bg) 94%, transparent);
+  height: 56px;
+  background: color-mix(in srgb, var(--t-bg) 92%, transparent);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: 0 2px 16px rgba(6,36,15,.12);
+  box-shadow: 0 2px 16px rgba(6,36,15,.14);
 }
-.banner-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+/* Barre de progression de lecture : se remplit pendant le défilement, dégradé en mouvement */
+.banner::after {
+  content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--sp, 0%);
+  background: linear-gradient(90deg, var(--t-wave-from), var(--green), var(--t-wave-from), var(--green));
+  background-size: 300% 100%; animation: flow 3s linear infinite;
+  border-radius: 0 3px 3px 0; opacity: 0; transition: opacity .3s;
+}
+.banner.scrolled::after { opacity: 1; }
+.banner-logo { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.banner-brand {
+  position: relative; display: flex; flex-direction: column; justify-content: center; min-width: 0;
+  padding: 2px 6px; margin: -2px -6px; border-radius: 8px; overflow: hidden;
+  text-decoration: none; line-height: 1.1;
+}
+.banner-brand::after {          /* éclat lumineux qui traverse le nom toutes les quelques secondes */
+  content: ''; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent);
+  transform: skewX(-18deg); animation: sweep 5.5s ease-in-out infinite; pointer-events: none;
+}
 .banner-wordmark {
-  font-size: clamp(21px, 2.4vw, 30px); font-weight: 800; letter-spacing: 0;
-  color: var(--green-deep);
+  font-size: clamp(19px, 2.3vw, 28px); font-weight: 800; color: var(--green-deep);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(52vw, 440px);
+  transition: font-size .3s ease;
 }
+.banner.scrolled .banner-wordmark { font-size: clamp(17px, 2vw, 23px); }
 .banner-wordmark em { color: var(--green); font-style: normal; }
-.banner-sep { width: 1px; height: 36px; background: var(--line); margin: 0 10px; }
-.banner-sub { font-size: 14px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted-blue); }
+.banner-url {
+  font-size: 11.5px; font-weight: 500; letter-spacing: .2px; color: var(--t-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(52vw, 440px);
+}
+.banner-sep { width: 1px; height: 32px; background: var(--line); margin: 0 6px; flex-shrink: 0; }
+.banner-sub {
+  position: relative; font-size: 13px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase;
+  color: var(--t-muted); text-decoration: none; white-space: nowrap; transition: color .2s;
+}
+.banner-sub::after {
+  content: ''; position: absolute; left: 0; right: 100%; bottom: -3px; height: 2px; background: var(--green);
+  transition: right .25s ease;
+}
+.banner-sub:hover { color: var(--green); }
+.banner-sub:hover::after { right: 0; }
 .banner-pill {
+  position: relative; flex-shrink: 0;
   display: flex; align-items: center; gap: 10px;
   padding: 6px 18px 6px 7px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--t-wave-from) 28%, var(--t-wave-to)), var(--t-wave-to));
   border: 1px solid color-mix(in srgb, var(--t-wave-from) 60%, transparent);
   border-radius: 999px;
   box-shadow: 0 4px 18px rgba(0,0,0,.28);
+  animation: pillFloat 3.6s ease-in-out infinite;
+}
+.banner-pill::before {          /* anneau qui pulse pour attirer l'œil */
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  animation: pillPulse 2.6s ease-out infinite;
 }
 .banner-dot {
   width: 28px; height: 28px; border-radius: 50%;
   background: var(--green-bright); color: var(--t-on-wave);
   display: flex; align-items: center; justify-content: center;
+  animation: dotPop 4s ease-in-out infinite;
 }
 .banner-dot svg { width: 16px; height: 16px; }
 .banner-pill-txt { font-size: 16px; font-weight: 700; color: var(--t-on-wave); white-space: nowrap; }
+@keyframes bannerIn { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes flow { to { background-position: -300% 0; } }
+@keyframes sweep { 0%, 55% { left: -70%; } 100% { left: 130%; } }
+@keyframes pillFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes pillPulse {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--t-wave-from) 60%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 14px transparent; }
+}
+@keyframes dotPop { 0%, 84%, 100% { transform: scale(1); } 92% { transform: scale(1.28) rotate(-10deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .banner, .banner::after, .banner-brand::after, .banner-pill, .banner-pill::before, .banner-dot { animation: none !important; }
+}
 
 /* ─── Page wrapper + carte ─────────────── */
 .pf-wrap {
@@ -558,6 +616,7 @@ svg.pf-location-icon {
   .bg-top { height: 170px; }
   .bg-bottom { height: 150px; }
   .banner-sep, .banner-sub { display: none; }
+  .banner-wordmark, .banner-url { max-width: 46vw; }
   .pf-wrap { padding-bottom: 120px; }
   .pf-card { border-radius: 22px; }
   .pf-bio { padding: 14px 16px 14px 60px; }
@@ -567,9 +626,13 @@ svg.pf-location-icon {
   .social-links { grid-template-columns: repeat(2, 1fr); }
   .appointment-btn { padding: 0 54px; }
 }
+@media (max-width: 560px) {
+  .banner-url { display: none; }
+}
 @media (max-width: 420px) {
   .pf-identity { gap: 14px; padding: 0 2px; }
-    .banner-wordmark { font-size: 19px; }
+    .banner-wordmark { font-size: 18px; }
+  .banner.scrolled .banner-wordmark { font-size: 17px; }
   .banner-pill { padding: 5px 12px 5px 5px; gap: 7px; }
   .banner-dot { width: 24px; height: 24px; }
   .banner-pill-txt { font-size: 13px; }
@@ -585,30 +648,95 @@ svg.pf-location-icon {
 .xchg-btn, .xchg-modal .vcf-btn { background: var(--main-grad); color: var(--t-main-text); }
 .xchg-overlay {
   display: none; position: fixed; inset: 0; z-index: 999;
-  background: rgba(0,0,0,.6); backdrop-filter: blur(3px);
+  background: rgba(4,10,6,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   align-items: center; justify-content: center; padding: 20px;
 }
-.xchg-overlay.open { display: flex; }
+.xchg-overlay.open { display: flex; animation: xFade .2s ease both; }
 .xchg-modal {
-  background: var(--white); border-radius: var(--radius-sm);
-  max-width: 380px; width: 100%; padding: 28px 24px; position: relative;
-  max-height: 90vh; overflow-y: auto;
+  position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+  background: var(--t-tile-bg); color: var(--t-text);
+  border: 1px solid var(--border); border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.38);
+  animation: xRise .3s cubic-bezier(.2,.8,.2,1) both;
 }
+.xchg-head {
+  display: flex; align-items: flex-start; gap: 16px; padding: 26px 56px 20px 26px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--t-wave-from) 14%, var(--t-tile-bg)), var(--t-tile-bg) 72%);
+  border-bottom: 1px solid var(--border);
+}
+.xchg-ico {
+  width: 50px; height: 50px; border-radius: 15px; flex-shrink: 0;
+  display: grid; place-items: center; background: var(--main-grad); color: var(--t-main-text);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--t-main-from) 38%, transparent);
+}
+.xchg-ico svg { width: 24px; height: 24px; }
+.xchg-title { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.15; margin: 0 0 6px; color: var(--t-text); }
+.xchg-sub { font-size: 14px; color: var(--t-muted); margin: 0; line-height: 1.5; }
+.xchg-sub strong { color: var(--t-text); font-weight: 600; }
 .xchg-close {
-  position: absolute; top: 14px; right: 14px; width: 28px; height: 28px;
-  border: none; background: #f0f0f0; border-radius: 50%; font-size:21px;
-  cursor: pointer; color: #666; line-height: 1;
+  position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border: none; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: var(--t-muted);
+  background: color-mix(in srgb, var(--t-text) 8%, transparent); transition: background .15s, color .15s;
 }
-.xchg-title { font-size:20px; font-weight: 700; margin: 0 0 6px; color: var(--black); }
-.xchg-sub { font-size:14px; color: #666; margin: 0 0 18px; line-height: 1.5; }
-.xchg-field { margin-bottom: 12px; }
-.xchg-field label { display: block; font-size:12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: #888; margin-bottom: 5px; }
-.xchg-field input, .xchg-field textarea {
-  width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;
-  font-family: var(--sans); font-size:20px; color: var(--black); resize: vertical;
+.xchg-close:hover { background: color-mix(in srgb, var(--t-text) 16%, transparent); color: var(--t-text); }
+.xchg-body { padding: 20px 26px 24px; }
+.xchg-field { margin-bottom: 14px; }
+.xchg-field label {
+  display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;
+  font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--t-muted);
 }
-.xchg-field input:focus, .xchg-field textarea:focus { outline: none; border-color: var(--green-bright); }
-.xchg-err { color: #c0392b; font-size:14px; margin-bottom: 10px; min-height: 14px; }
+.xchg-field .req { color: var(--green); }
+.xchg-field .opt { font-weight: 500; text-transform: none; letter-spacing: 0; opacity: .8; }
+.xchg-input { position: relative; }
+.xchg-input > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--t-muted); pointer-events: none; transition: color .15s; }
+.xchg-input.ta > svg { top: 17px; transform: none; }
+.xchg-input input, .xchg-input textarea {
+  width: 100%; padding: 13px 14px 13px 44px; border: 1.5px solid var(--border); border-radius: 12px;
+  background: color-mix(in srgb, var(--t-text) 4%, var(--t-tile-bg));
+  font: 400 16px/1.4 var(--sans); color: var(--t-text);
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.xchg-input textarea { resize: vertical; min-height: 92px; }
+.xchg-input input::placeholder, .xchg-input textarea::placeholder { color: color-mix(in srgb, var(--t-muted) 70%, transparent); }
+.xchg-input input:focus, .xchg-input textarea:focus {
+  outline: none; border-color: var(--green); background: var(--t-tile-bg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent);
+}
+.xchg-input:focus-within > svg { color: var(--green); }
+.xchg-field.invalid input, .xchg-field.invalid textarea { border-color: #d64545; box-shadow: 0 0 0 4px rgba(214,69,69,.14); }
+.xchg-msg { font-size: 12.5px; color: #d64545; margin-top: 5px; }
+.xchg-msg:empty { display: none; }
+.xchg-count { font-size: 12px; color: var(--t-muted); text-align: right; margin-top: 4px; }
+.xchg-hint { display: flex; gap: 8px; align-items: flex-start; margin: 2px 0 16px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; color: var(--t-muted); background: color-mix(in srgb, var(--green) 8%, transparent); }
+.xchg-hint svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; color: var(--green); }
+.xchg-err { display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #b3261e; background: #fdecea; border: 1px solid #f5c2bd; }
+.xchg-err.show { display: block; }
+.xchg-modal .xchg-submit { width: 100%; height: 54px; flex: none; margin: 4px 0 0; }
+.xchg-modal .xchg-submit[disabled] { opacity: .75; cursor: progress; transform: none; }
+.xchg-spin { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: xSpin .7s linear infinite; }
+.xchg-privacy { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 12px; line-height: 1.45; color: var(--t-muted); }
+.xchg-privacy svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; }
+.xchg-success { text-align: center; padding: 46px 28px 34px; }
+.xchg-success .xchg-title { font-size: 28px; margin-bottom: 8px; }
+.xchg-check { width: 92px; height: 92px; margin: 0 auto 20px; }
+.xchg-check circle { fill: color-mix(in srgb, var(--green) 12%, transparent); stroke: var(--green); stroke-width: 3; stroke-dasharray: 190; stroke-dashoffset: 190; animation: xDraw .6s .1s ease forwards; }
+.xchg-check path { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; stroke-dashoffset: 50; animation: xDraw .4s .55s ease forwards; }
+.xchg-done { margin-top: 22px; padding: 11px 26px; border: 1.5px solid var(--border); border-radius: 12px; background: transparent; color: var(--t-text); font: 600 14px var(--sans); cursor: pointer; }
+.xchg-done:hover { background: color-mix(in srgb, var(--t-text) 6%, transparent); }
+@keyframes xFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes xRise { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes xSpin { to { transform: rotate(360deg); } }
+@keyframes xDraw { to { stroke-dashoffset: 0; } }
+@media (max-width: 560px) {
+  .xchg-overlay { align-items: flex-end; padding: 0; }
+  .xchg-modal { max-width: none; max-height: 94vh; border-radius: 24px 24px 0 0; border-bottom: 0; animation-name: xSheet; }
+  .xchg-head { padding: 22px 54px 16px 20px; gap: 12px; }
+  .xchg-ico { width: 44px; height: 44px; border-radius: 13px; }
+  .xchg-title { font-size: 23px; }
+  .xchg-body { padding: 16px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+}
+@keyframes xSheet { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .xchg-modal, .xchg-overlay.open, .xchg-check circle, .xchg-check path { animation-duration: .01s !important; animation-delay: 0s !important; } }
 </style>
 </head>
 <body>
@@ -637,11 +765,14 @@ svg.pf-location-icon {
 
 <!-- ── Banner ─────────────────────────── -->
 <header class="banner">
-  <a class="banner-logo" href="/">
-    <span class="banner-wordmark">Lead<em>Wase</em></span>
+  <div class="banner-logo">
+    <a class="banner-brand" id="banner-brand" href="/" title="LeadWase">
+      <span class="banner-wordmark" id="banner-name">Lead<em>Wase</em></span>
+      <span class="banner-url" id="banner-url">leadwase.com</span>
+    </a>
     <span class="banner-sep"></span>
-    <span class="banner-sub">Digital Identity</span>
-  </a>
+    <a class="banner-sub" href="https://www.leadwase.com/" target="_blank" rel="noopener">Digital Identity</a>
+  </div>
   <div class="banner-pill">
     <span class="banner-dot"><svg><use href="#icon-check"/></svg></span>
     <span class="banner-pill-txt">Profil vérifié</span>
@@ -840,23 +971,55 @@ svg.pf-location-icon {
 </div>
 
 <!-- ── Modal "Échanger" (capture des coordonnées du visiteur) ─────── -->
-<div class="xchg-overlay" id="xchg-overlay">
+<div class="xchg-overlay" id="xchg-overlay" role="dialog" aria-modal="true" aria-labelledby="xchg-title" aria-hidden="true">
   <div class="xchg-modal">
-    <button class="xchg-close" id="xchg-close" aria-label="Fermer">&times;</button>
+    <button class="xchg-close" id="xchg-close" type="button" aria-label="Fermer"><svg class="icon"><use href="#icon-x"/></svg></button>
+
     <div id="xchg-form-state">
-      <h3 class="xchg-title">Échanger nos coordonnées</h3>
-      <p class="xchg-sub">Laissez vos coordonnées, <span id="xchg-owner-name">ce contact</span> pourra vous recontacter.</p>
-      <div class="xchg-field"><label>Nom complet *</label><input id="xchg-name" type="text" placeholder="Votre nom"></div>
-      <div class="xchg-field"><label>Téléphone</label><input id="xchg-phone" type="tel" placeholder="+225 07 00 00 00 00"></div>
-      <div class="xchg-field"><label>Email</label><input id="xchg-email" type="email" placeholder="vous@email.com"></div>
-      <div class="xchg-field"><label>Objet / message</label><textarea id="xchg-object" rows="2" placeholder="Ex : Intéressé par une collaboration"></textarea></div>
-      <div class="xchg-err" id="xchg-err"></div>
-      <button class="vcf-btn" id="xchg-submit" style="margin:0">Envoyer mes coordonnées</button>
+      <div class="xchg-head">
+        <span class="xchg-ico"><svg><use href="#icon-exchange"/></svg></span>
+        <div>
+          <h3 class="xchg-title" id="xchg-title">Échanger nos coordonnées</h3>
+          <p class="xchg-sub">Laissez-nous vos coordonnées : <strong id="xchg-owner-name">ce contact</strong> vous recontactera dès que possible.</p>
+        </div>
+      </div>
+      <form class="xchg-body" id="xchg-form" novalidate>
+        <div class="xchg-field" id="f-name">
+          <label for="xchg-name">Nom complet <span class="req" aria-hidden="true">*</span></label>
+          <div class="xchg-input"><svg class="icon"><use href="#icon-user"/></svg>
+            <input id="xchg-name" type="text" placeholder="Votre nom et prénom" maxlength="100" autocomplete="name" required></div>
+          <div class="xchg-msg" id="m-name" role="alert"></div>
+        </div>
+        <div class="xchg-field" id="f-phone">
+          <label for="xchg-phone">Téléphone</label>
+          <div class="xchg-input"><svg class="icon"><use href="#icon-phone"/></svg>
+            <input id="xchg-phone" type="tel" inputmode="tel" placeholder="+229 01 23 45 67 89" maxlength="40" autocomplete="tel"></div>
+          <div class="xchg-msg" id="m-phone" role="alert"></div>
+        </div>
+        <div class="xchg-field" id="f-email">
+          <label for="xchg-email">Email</label>
+          <div class="xchg-input"><svg class="icon"><use href="#icon-mail"/></svg>
+            <input id="xchg-email" type="email" inputmode="email" placeholder="vous@exemple.com" maxlength="150" autocomplete="email" autocapitalize="off"></div>
+          <div class="xchg-msg" id="m-email" role="alert"></div>
+        </div>
+        <div class="xchg-hint"><svg class="icon"><use href="#icon-shield"/></svg><span>Renseignez au moins un moyen de vous joindre : un téléphone <strong>ou</strong> un email.</span></div>
+        <div class="xchg-field" id="f-object">
+          <label for="xchg-object">Objet / message <span class="opt">facultatif</span></label>
+          <div class="xchg-input ta"><svg class="icon"><use href="#icon-message"/></svg>
+            <textarea id="xchg-object" rows="3" placeholder="Ex : Intéressé par une collaboration, un devis, un rendez-vous…" maxlength="500"></textarea></div>
+          <div class="xchg-count"><span id="xchg-count">0</span> / 500</div>
+        </div>
+        <div class="xchg-err" id="xchg-err" role="alert"></div>
+        <button class="vcf-btn xchg-submit" id="xchg-submit" type="submit"><span id="xchg-submit-label">Envoyer mes coordonnées</span></button>
+        <div class="xchg-privacy"><svg class="icon"><use href="#icon-lock"/></svg><span>Vos informations sont transmises uniquement à <span id="xchg-owner-name2">ce contact</span> pour vous recontacter. Elles ne sont ni revendues ni partagées.</span></div>
+      </form>
     </div>
-    <div id="xchg-success-state" style="display:none;text-align:center;padding:20px 0">
-      <div style="font-size:46px;margin-bottom:12px">✅</div>
+
+    <div class="xchg-success" id="xchg-success-state" style="display:none">
+      <svg class="xchg-check" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="30"/><path d="M33 47l9 9 17-19"/></svg>
       <h3 class="xchg-title">Coordonnées envoyées !</h3>
-      <p class="xchg-sub">Merci, vos informations ont bien été transmises.</p>
+      <p class="xchg-sub" id="xchg-success-msg">Merci, vos informations ont bien été transmises.</p>
+      <button class="xchg-done" id="xchg-done" type="button">Fermer</button>
     </div>
   </div>
 </div>
@@ -1007,6 +1170,24 @@ async function load(ident) {
     document.getElementById('pf-plan').textContent = (p.plan||'free').toUpperCase();
     document.getElementById('pf-name').textContent = `${p.firstName||''} ${p.lastName||''}`.trim() || '–';
     document.getElementById('pf-job').textContent  = p.jobTitle || '';
+
+    // Bandeau : nom du profil + adresse publique de son profil (à la place de « LeadWase »)
+    {
+      const fullName = `${p.firstName||''} ${p.lastName||''}`.trim();
+      const brand = document.getElementById('banner-brand');
+      const profileUrl = `${location.origin}/p/${leadwaseId}`;
+      if (fullName) {
+        const parts = fullName.split(/\s+/);
+        const last = parts.length > 1 ? parts.pop() : '';
+        const wm = document.getElementById('banner-name');
+        wm.textContent = parts.join(' ') + (last ? ' ' : '');
+        if (last) { const em = document.createElement('em'); em.textContent = last; wm.append(em); }
+        brand.title = fullName;
+      }
+      brand.href = profileUrl;
+      document.getElementById('banner-url').textContent = profileUrl.replace(/^https?:\/\//, '').replace(/^www\./, '');
+      brand.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    }
 
     const coText = p.company || '';
     document.getElementById('pf-co-text').textContent = coText;
@@ -1192,57 +1373,94 @@ async function load(ident) {
 
     // Échanger (capture des coordonnées du visiteur) — réservé aux profils Business
     if (isBusiness) {
-      document.getElementById('xchg-btn').style.display = '';
-      document.getElementById('xchg-owner-name').textContent = (p.firstName || 'ce contact');
-      document.getElementById('xchg-btn').onclick = () => {
-        document.getElementById('xchg-form-state').style.display    = 'block';
-        document.getElementById('xchg-success-state').style.display = 'none';
-        document.getElementById('xchg-err').textContent = '';
-        document.getElementById('xchg-overlay').classList.add('open');
-      recordAnalytics('click_xchg', leadwaseId);
-    };
-    const closeXchg = () => document.getElementById('xchg-overlay').classList.remove('open');
-    document.getElementById('xchg-close').onclick = closeXchg;
-    document.getElementById('xchg-overlay').addEventListener('click', e => { if (e.target.id === 'xchg-overlay') closeXchg(); });
+      const $ = id => document.getElementById(id);
+      const owner = (p.firstName || 'ce contact');
+      const overlay = $('xchg-overlay'), form = $('xchg-form');
+      $('xchg-btn').style.display = '';
+      $('xchg-owner-name').textContent  = owner;
+      $('xchg-owner-name2').textContent = owner;
 
-    document.getElementById('xchg-submit').onclick = async () => {
-      const name   = document.getElementById('xchg-name').value.trim();
-      const phone  = document.getElementById('xchg-phone').value.trim();
-      const email  = document.getElementById('xchg-email').value.trim();
-      const object = document.getElementById('xchg-object').value.trim();
-      const err    = document.getElementById('xchg-err');
-      const btn    = document.getElementById('xchg-submit');
+      const RULES = {
+        name:  v => v.length >= 2 ? '' : 'Indiquez votre nom (2 caractères minimum).',
+        phone: v => !v || (/^\+?[\d\s().-]{6,25}$/.test(v) && v.replace(/\D/g, '').length >= 6) ? '' : 'Numéro invalide (ex : +229 01 23 45 67 89).',
+        email: v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Adresse email invalide (ex : nom@exemple.com).',
+      };
+      const setErr = (key, msg) => {
+        $('f-' + key).classList.toggle('invalid', !!msg);
+        $('m-' + key).textContent = msg;
+        $('xchg-' + key).setAttribute('aria-invalid', msg ? 'true' : 'false');
+      };
+      const field = key => $('xchg-' + key).value.trim();
+      ['name', 'phone', 'email'].forEach(key => {
+        $('xchg-' + key).addEventListener('blur',  () => { if (field(key) || key === 'name' && $('f-name').classList.contains('invalid')) setErr(key, RULES[key](field(key))); });
+        $('xchg-' + key).addEventListener('input', () => { if ($('f-' + key).classList.contains('invalid')) setErr(key, RULES[key](field(key))); });
+      });
+      $('xchg-object').addEventListener('input', () => { $('xchg-count').textContent = $('xchg-object').value.length; });
 
-      if (!name || (!phone && !email)) {
-        err.textContent = 'Merci de renseigner votre nom, et un téléphone ou un email.';
-        return;
-      }
-      err.textContent = '';
-      btn.disabled = true;
-      btn.textContent = 'Envoi...';
-      try {
-        // Détection automatique de la source, sans rien à configurer sur la carte NFC :
-        // un tap NFC ouvre l'URL directement dans le navigateur (aucun "referrer"),
-        // alors qu'un lien partagé/cliqué (SMS, WhatsApp, email, réseau social) laisse
-        // presque toujours une trace de provenance.
-        const source = document.referrer ? 'lien_direct' : 'nfc';
-        const res = await fetch(`/api/profile/${leadwaseId}?action=capture-lead`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, phone, email, object, source }),
-        });
-        const d = await res.json();
-        if (!d.success) throw new Error(d.error || 'Erreur inconnue');
-        document.getElementById('xchg-form-state').style.display    = 'none';
-        document.getElementById('xchg-success-state').style.display = 'block';
-        setTimeout(closeXchg, 2200);
-      } catch (e) {
-        err.textContent = 'Erreur : ' + e.message;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Envoyer mes coordonnées';
-      }
-    };
+      let lastFocus = null;
+      const openXchg = () => {
+        lastFocus = document.activeElement;
+        form.reset(); ['name', 'phone', 'email'].forEach(k => setErr(k, ''));
+        $('xchg-count').textContent = '0'; $('xchg-err').classList.remove('show'); $('xchg-err').textContent = '';
+        $('xchg-form-state').style.display = 'block'; $('xchg-success-state').style.display = 'none';
+        overlay.classList.add('open'); overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => $('xchg-name').focus(), 60);
+      };
+      const closeXchg = () => {
+        overlay.classList.remove('open'); overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      };
+      $('xchg-btn').onclick = () => { openXchg(); recordAnalytics('click_xchg', leadwaseId); };
+      $('xchg-close').onclick = closeXchg;
+      $('xchg-done').onclick  = closeXchg;
+      overlay.addEventListener('click', e => { if (e.target === overlay) closeXchg(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeXchg(); });
+
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const name = field('name'), phone = field('phone'), email = field('email'), object = $('xchg-object').value.trim();
+        const err = $('xchg-err'), btn = $('xchg-submit'), label = $('xchg-submit-label');
+        err.classList.remove('show');
+
+        const eName = RULES.name(name), ePhone = RULES.phone(phone), eEmail = RULES.email(email);
+        setErr('name', eName); setErr('phone', ePhone); setErr('email', eEmail);
+        if (eName || ePhone || eEmail) { ($('f-name').classList.contains('invalid') ? $('xchg-name') : $('f-phone').classList.contains('invalid') ? $('xchg-phone') : $('xchg-email')).focus(); return; }
+        if (!phone && !email) {
+          err.textContent = 'Merci de renseigner au moins un téléphone ou un email pour que ' + owner + ' puisse vous recontacter.';
+          err.classList.add('show'); $('xchg-phone').focus(); return;
+        }
+
+        btn.disabled = true;
+        label.textContent = 'Envoi en cours…';
+        btn.insertAdjacentHTML('afterbegin', '<span class="xchg-spin" id="xchg-spin"></span>');
+        try {
+          // Détection automatique de la source, sans rien à configurer sur la carte NFC :
+          // un tap NFC ouvre l'URL directement dans le navigateur (aucun "referrer"),
+          // alors qu'un lien partagé/cliqué (SMS, WhatsApp, email, réseau social) laisse
+          // presque toujours une trace de provenance.
+          const source = document.referrer ? 'lien_direct' : 'nfc';
+          const res = await fetch(`/api/profile/${leadwaseId}?action=capture-lead`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, phone, email, object, source }),
+          });
+          const d = await res.json();
+          if (!d.success) throw new Error(d.error || 'Erreur inconnue');
+          $('xchg-success-msg').textContent = `Merci ${name.split(/\s+/)[0]}, vos coordonnées ont bien été transmises à ${owner}. Vous serez recontacté(e) très bientôt.`;
+          $('xchg-form-state').style.display = 'none';
+          $('xchg-success-state').style.display = 'block';
+          setTimeout(() => { if (overlay.classList.contains('open')) closeXchg(); }, 4500);
+        } catch (e) {
+          err.textContent = 'Envoi impossible : ' + e.message + '. Vérifiez votre connexion et réessayez.';
+          err.classList.add('show');
+        } finally {
+          btn.disabled = false;
+          const sp = $('xchg-spin'); if (sp) sp.remove();
+          label.textContent = 'Envoyer mes coordonnées';
+        }
+      });
     } // fin if (isBusiness) — Échanger
 
     await recordAnalytics('profile_view', leadwaseId);
@@ -1265,7 +1483,12 @@ function showErr() {
 // Bandeau fixé : fond blanc dès qu'on fait défiler la page.
 (function () {
   const b = document.querySelector('.banner');
-  const f = () => b.classList.toggle('scrolled', window.scrollY > 8);
+  const f = () => {
+    b.classList.toggle('scrolled', window.scrollY > 8);
+    const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    b.style.setProperty('--sp', (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0).toFixed(1) + '%');
+  };
+  window.addEventListener('resize', f, { passive: true });
   window.addEventListener('scroll', f, { passive: true }); f();
 })();
 </script>
