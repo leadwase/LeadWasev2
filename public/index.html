@@ -127,6 +127,26 @@
 .faq-item.open .faq-ico{transform:rotate(45deg)}
 .faq-a{font-family:var(--sans);font-size:15.5px;color:var(--gray2);line-height:1.75;max-height:0;opacity:0;margin-top:0;overflow:hidden;transition:max-height .35s ease,opacity .3s ease,margin-top .3s ease}
 .faq-item.open .faq-a{max-height:300px;opacity:1;margin-top:12px}
+
+/* ── Mobile : tous les boutons centrés, même largeur, zone de toucher confortable ── */
+@media(max-width:760px){
+  .hero-actions{flex-direction:column;align-items:center;gap:12px;width:100%}
+  .btn-green,.btn-outline,.btn-outline-white,.hero-link{
+    display:block!important;text-align:center;
+    width:min(100%,340px);min-height:52px;margin-left:auto;margin-right:auto;box-sizing:border-box;
+    font-size:16px;line-height:1.3;padding:15px 24px
+  }
+  .hero-actions .btn-green,.hero-actions .hero-link{margin-left:0;margin-right:0}
+  .offer-b2b{align-items:center}
+  .offer-b2b .btn-outline-white{align-self:center}
+  .plan-btn{min-height:50px;display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:380px){
+  .hero-left{padding:56px 18px 40px}
+  .hero-h1{font-size:30px}
+  .hero-p{font-size:16px}
+  .trust-item{white-space:normal}
+}
 </style>
 </head>
 <body>
