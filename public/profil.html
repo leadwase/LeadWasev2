@@ -646,25 +646,27 @@ svg.pf-location-icon {
 }
 .xchg-overlay.open { display: flex; animation: xFade .2s ease both; }
 .xchg-modal {
-  position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+  position: relative; width: 100%; max-width: 460px; max-height: 96vh; overflow-y: auto;
+  scrollbar-width: none; -ms-overflow-style: none;
   background: var(--t-tile-bg); color: var(--t-text);
   border: 1px solid var(--border); border-radius: 22px;
   box-shadow: 0 30px 80px rgba(0,0,0,.38);
   animation: xRise .3s cubic-bezier(.2,.8,.2,1) both;
 }
+.xchg-modal::-webkit-scrollbar { display: none; }
 .xchg-head {
-  display: flex; align-items: flex-start; gap: 16px; padding: 26px 56px 20px 26px;
+  display: flex; align-items: flex-start; gap: 14px; padding: 18px 54px 14px 22px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--t-wave-from) 14%, var(--t-tile-bg)), var(--t-tile-bg) 72%);
   border-bottom: 1px solid var(--border);
 }
 .xchg-ico {
-  width: 50px; height: 50px; border-radius: 15px; flex-shrink: 0;
+  width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
   display: grid; place-items: center; background: var(--main-grad); color: var(--t-main-text);
   box-shadow: 0 8px 22px color-mix(in srgb, var(--t-main-from) 38%, transparent);
 }
-.xchg-ico svg { width: 24px; height: 24px; }
-.xchg-title { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.15; margin: 0 0 6px; color: var(--t-text); }
-.xchg-sub { font-size: 14px; color: var(--t-muted); margin: 0; line-height: 1.5; }
+.xchg-ico svg { width: 22px; height: 22px; }
+.xchg-title { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.15; margin: 0 0 4px; color: var(--t-text); }
+.xchg-sub { font-size: 13.5px; color: var(--t-muted); margin: 0; line-height: 1.4; }
 .xchg-sub strong { color: var(--t-text); font-weight: 600; }
 .xchg-close {
   position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border: none; border-radius: 50%;
@@ -672,24 +674,24 @@ svg.pf-location-icon {
   background: color-mix(in srgb, var(--t-text) 8%, transparent); transition: background .15s, color .15s;
 }
 .xchg-close:hover { background: color-mix(in srgb, var(--t-text) 16%, transparent); color: var(--t-text); }
-.xchg-body { padding: 20px 26px 24px; }
-.xchg-field { margin-bottom: 14px; }
+.xchg-body { padding: 14px 22px 16px; }
+.xchg-field { margin-bottom: 8px; }
 .xchg-field label {
-  display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;
-  font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--t-muted);
+  display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--t-muted);
 }
 .xchg-field .req { color: var(--green); }
 .xchg-field .opt { font-weight: 500; text-transform: none; letter-spacing: 0; opacity: .8; }
 .xchg-input { position: relative; }
 .xchg-input > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--t-muted); pointer-events: none; transition: color .15s; }
-.xchg-input.ta > svg { top: 17px; transform: none; }
+.xchg-input.ta > svg { top: 14px; transform: none; }
 .xchg-input input, .xchg-input textarea {
-  width: 100%; padding: 13px 14px 13px 44px; border: 1.5px solid var(--border); border-radius: 12px;
+  width: 100%; padding: 10px 14px 10px 42px; border: 1.5px solid var(--border); border-radius: 12px;
   background: color-mix(in srgb, var(--t-text) 4%, var(--t-tile-bg));
   font: 400 16px/1.4 var(--sans); color: var(--t-text);
   transition: border-color .15s, box-shadow .15s, background .15s;
 }
-.xchg-input textarea { resize: vertical; min-height: 92px; }
+.xchg-input textarea { resize: none; min-height: 62px; display: block; }
 .xchg-input input::placeholder, .xchg-input textarea::placeholder { color: color-mix(in srgb, var(--t-muted) 70%, transparent); }
 .xchg-input input:focus, .xchg-input textarea:focus {
   outline: none; border-color: var(--green); background: var(--t-tile-bg);
@@ -697,17 +699,17 @@ svg.pf-location-icon {
 }
 .xchg-input:focus-within > svg { color: var(--green); }
 .xchg-field.invalid input, .xchg-field.invalid textarea { border-color: #d64545; box-shadow: 0 0 0 4px rgba(214,69,69,.14); }
-.xchg-msg { font-size: 12.5px; color: #d64545; margin-top: 5px; }
+.xchg-msg { font-size: 12px; color: #d64545; margin-top: 3px; }
 .xchg-msg:empty { display: none; }
-.xchg-count { font-size: 12px; color: var(--t-muted); text-align: right; margin-top: 4px; }
-.xchg-hint { display: flex; gap: 8px; align-items: flex-start; margin: 2px 0 16px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; color: var(--t-muted); background: color-mix(in srgb, var(--green) 8%, transparent); }
+.xchg-count { font-size: 11.5px; color: var(--t-muted); text-align: right; margin-top: 2px; line-height: 1.2; }
+.xchg-hint { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; padding: 7px 10px; border-radius: 10px; font-size: 12px; line-height: 1.4; color: var(--t-muted); background: color-mix(in srgb, var(--green) 8%, transparent); }
 .xchg-hint svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; color: var(--green); }
-.xchg-err { display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #b3261e; background: #fdecea; border: 1px solid #f5c2bd; }
+.xchg-err { display: none; margin-bottom: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; color: #b3261e; background: #fdecea; border: 1px solid #f5c2bd; }
 .xchg-err.show { display: block; }
-.xchg-modal .xchg-submit { width: 100%; height: 54px; flex: none; margin: 4px 0 0; }
+.xchg-modal .xchg-submit { width: 100%; height: 50px; flex: none; margin: 2px 0 0; }
 .xchg-modal .xchg-submit[disabled] { opacity: .75; cursor: progress; transform: none; }
 .xchg-spin { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: xSpin .7s linear infinite; }
-.xchg-privacy { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 12px; line-height: 1.45; color: var(--t-muted); }
+.xchg-privacy { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 11.5px; line-height: 1.4; color: var(--t-muted); }
 .xchg-privacy svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; }
 .xchg-success { text-align: center; padding: 46px 28px 34px; }
 .xchg-success .xchg-title { font-size: 28px; margin-bottom: 8px; }
@@ -723,10 +725,10 @@ svg.pf-location-icon {
 @media (max-width: 560px) {
   .xchg-overlay { align-items: flex-end; padding: 0; }
   .xchg-modal { max-width: none; max-height: 94vh; border-radius: 24px 24px 0 0; border-bottom: 0; animation-name: xSheet; }
-  .xchg-head { padding: 22px 54px 16px 20px; gap: 12px; }
-  .xchg-ico { width: 44px; height: 44px; border-radius: 13px; }
-  .xchg-title { font-size: 23px; }
-  .xchg-body { padding: 16px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .xchg-head { padding: 16px 50px 12px 18px; gap: 12px; }
+  .xchg-ico { width: 40px; height: 40px; border-radius: 12px; }
+  .xchg-title { font-size: 21px; }
+  .xchg-body { padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px)); }
 }
 @keyframes xSheet { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .xchg-modal, .xchg-overlay.open, .xchg-check circle, .xchg-check path { animation-duration: .01s !important; animation-delay: 0s !important; } }
@@ -998,7 +1000,7 @@ svg.pf-location-icon {
         <div class="xchg-field" id="f-object">
           <label for="xchg-object">Objet / message <span class="opt">facultatif</span></label>
           <div class="xchg-input ta"><svg class="icon"><use href="#icon-message"/></svg>
-            <textarea id="xchg-object" rows="3" placeholder="Ex : Intéressé par une collaboration, un devis, un rendez-vous…" maxlength="500"></textarea></div>
+            <textarea id="xchg-object" rows="2" placeholder="Ex : Intéressé par une collaboration, un devis, un rendez-vous…" maxlength="500"></textarea></div>
           <div class="xchg-count"><span id="xchg-count">0</span> / 500</div>
         </div>
         <div class="xchg-err" id="xchg-err" role="alert"></div>
