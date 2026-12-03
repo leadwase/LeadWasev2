@@ -7,6 +7,9 @@
 <title>Tarifs — LeadWase</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/plans.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="site-header"></div>
@@ -48,7 +51,7 @@
         Un abonnement débloque des fonctionnalités supplémentaires sur votre profil digital.<br>
         Commandez d'abord votre carte physique, puis revenez choisir votre plan.
       </div>
-      <a href="commander.html" class="carte-banner-cta">🃏 Commander ma carte →</a>
+      <a href="commander.html" class="carte-banner-cta">🃏 Commander ma carte</a>
     </div>
   </div>
 
@@ -99,7 +102,7 @@
         <li><span class="ck">✓</span>Support prioritaire</li>
         <li><span class="ck">✗</span>Localisation</li>
       </ul>
-      <button class="plan-btn filled" id="btn-pro" onclick="subscribe('pro')">Passer au Pro →</button>
+      <button class="plan-btn filled" id="btn-pro" onclick="subscribe('pro')">Passer au Pro</button>
     </div>
     <div class="plan-col">
       <div class="plan-name">Business</div>
@@ -127,7 +130,7 @@
         <li><span class="ck">✓</span>Localisation</li>
         <li><span class="ck">✓</span>Support prioritaire</li>
       </ul>
-      <button class="plan-btn outline" id="btn-biz" onclick="subscribe('business')">Choisir Business →</button>
+      <button class="plan-btn outline" id="btn-biz" onclick="subscribe('business')">Choisir Business</button>
     </div>
   </div>
 
@@ -149,7 +152,7 @@
         <li><span class="ck">✓</span>Support prioritaire</li>
         <li><span class="ck">✗</span>Localisation</li>
       </ul>
-      <button class="plan-btn filled" id="btn-b2b-pro" onclick="subscribeTeam('pro')">Passer à Pro →</button>
+      <button class="plan-btn filled" id="btn-b2b-pro" onclick="subscribeTeam('pro')">Passer à Pro</button>
     </div>
     <div class="plan-col">
       <div class="plan-name">Business — Entreprise</div>
@@ -170,7 +173,7 @@
         <li><span class="ck">✓</span>Localisation</li>
         <li><span class="ck">✓</span>Support prioritaire</li>
       </ul>
-      <button class="plan-btn outline" id="btn-b2b-biz" onclick="subscribeTeam('business')">Passer à Business →</button>
+      <button class="plan-btn outline" id="btn-b2b-biz" onclick="subscribeTeam('business')">Passer à Business</button>
     </div>
   </div>
 
@@ -248,15 +251,15 @@ function setupTeamButtons(plan, isChef) {
     else if (PLAN_RANK[plan] > PLAN_RANK[target])   { btn.disabled = true;  btn.textContent = 'Inclus dans votre forfait'; }
     else                                          { btn.disabled = false; btn.textContent = label; }
   };
-  set(btnB2bPro, 'pro', 'Passer à Pro →');
-  set(btnB2bBiz, 'business', 'Passer à Business →');
+  set(btnB2bPro, 'pro', 'Passer à Pro');
+  set(btnB2bBiz, 'business', 'Passer à Business');
   document.getElementById('b2b-employee-note').style.display = isChef ? 'none' : 'block';
 }
 
 window.subscribeTeam = async plan => {
   if (!currentUser) { window.location.href = '/connexion.html?redirect=offres'; return; }
   const btn = plan === 'pro' ? btnB2bPro : btnB2bBiz;
-  const label = plan === 'pro' ? 'Passer à Pro →' : 'Passer à Business →';
+  const label = plan === 'pro' ? 'Passer à Pro' : 'Passer à Business';
   btn.disabled = true;
   btn.innerHTML = '<span class="loader"></span> Traitement…';
   try {
@@ -327,8 +330,8 @@ function unlockPlans() {
   carteBanner.classList.remove('visible');
   btnPro.disabled = false;
   btnBiz.disabled = false;
-  btnPro.textContent = 'Passer au Pro →';
-  btnBiz.textContent = 'Choisir Business →';
+  btnPro.textContent = 'Passer au Pro';
+  btnBiz.textContent = 'Choisir Business';
 }
 
 // ── Marque le plan actuel ─────────────────────────────────────────────────────
@@ -494,17 +497,17 @@ window.subscribe = async plan => {
         paymentId: d.paymentId,
         amount: d.amount,
         onSuccess: () => { window.location.href = `thank.html?subscriptionId=${encodeURIComponent(d.subscriptionId)}`; },
-        onCancel: () => { btn.disabled = false; btn.textContent = plan === 'pro' ? 'Passer au Pro →' : 'Choisir Business →'; },
+        onCancel: () => { btn.disabled = false; btn.textContent = plan === 'pro' ? 'Passer au Pro' : 'Choisir Business'; },
       });
     } else {
       showErrPopup('Erreur : ' + (d.error || "Impossible de créer l'abonnement"));
       btn.disabled  = false;
-      btn.textContent = plan === 'pro' ? 'Passer au Pro →' : 'Choisir Business →';
+      btn.textContent = plan === 'pro' ? 'Passer au Pro' : 'Choisir Business';
     }
   } catch (e) {
     showErrPopup('Erreur réseau. Vérifiez votre connexion et réessayez.');
     btn.disabled  = false;
-    btn.textContent = plan === 'pro' ? 'Passer au Pro →' : 'Choisir Business →';
+    btn.textContent = plan === 'pro' ? 'Passer au Pro' : 'Choisir Business';
   }
 };
 

@@ -6,61 +6,70 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Commander — LeadWase</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900&display=swap" rel="stylesheet">
 <style>
-.order-hero{background:var(--black);padding:40px 56px;border-bottom:2px solid var(--green)}
-.order-breadcrumb{font-size:14px;color:var(--gray3);margin-bottom:10px}
-.order-breadcrumb a{color:var(--green3)}
-.order-h1{font-size:39px;font-weight:bold;color:var(--white);margin-bottom:6px}
-.order-sub{font-size:16px;color:var(--gray3);}
-.order-content{display:grid;grid-template-columns:1fr 340px;gap:28px;padding:36px 56px;max-width:1100px;margin:0 auto}
-.form-box{background:var(--white);border:1px solid var(--gray5);padding:44px}
-.type-sel{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--gray5);margin-bottom:28px}
-.type-opt{padding:16px 20px;cursor:pointer;transition:all .2s;border-right:1px solid var(--gray5);text-align:center}
-.type-opt:last-child{border-right:none}
-.type-opt.sel{background:var(--green)}
-.type-opt-name{font-size:16px;font-weight:bold;color:var(--black);margin-bottom:2px}
+:root{ --display:'Fraunces',var(--serif); --sans:'Figtree',Arial,sans-serif; }
+body{font-family:var(--sans)}
+.f-label{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--gray2)}
+.f-input,.f-select,.f-textarea{font-family:var(--sans);font-size:15px;border-radius:8px;border-color:var(--gray5)}
+.f-input:focus,.f-select:focus,.f-textarea:focus{box-shadow:0 0 0 3px var(--green-light)}
+
+.order-hero{background:var(--black);padding:44px 56px;text-align:center}
+.order-breadcrumb{font-family:var(--sans);font-size:13px;color:var(--gray3);margin-bottom:14px}
+.order-breadcrumb a{color:var(--green3);text-decoration:none}
+.order-h1{font-family:var(--display);font-size:clamp(28px,3.4vw,38px);font-weight:600;color:var(--white);margin-bottom:6px;letter-spacing:-.01em}
+.order-sub{font-family:var(--sans);font-size:15px;color:var(--gray3)}
+.order-content{display:grid;grid-template-columns:1fr 340px;gap:24px;padding:40px 56px;max-width:1100px;margin:0 auto}
+.form-box{background:var(--white);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05),0 12px 32px rgba(10,10,10,.06);padding:44px}
+.type-sel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:32px}
+.type-opt{padding:18px 20px;cursor:pointer;transition:all .2s;text-align:center;border:1.5px solid var(--gray5);border-radius:10px}
+.type-opt:hover{border-color:var(--gray3)}
+.type-opt.sel{background:var(--black);border-color:var(--black)}
+.type-opt-name{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--black);margin-bottom:3px}
 .type-opt.sel .type-opt-name{color:var(--white)}
-.type-opt-price{font-size:14px;color:var(--gray3)}
-.type-opt.sel .type-opt-price{color:rgba(255,255,255,.8)}
-.sec-title{font-size:20px;font-weight:bold;color:var(--black);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--gray5);display:flex;align-items:center;gap:10px}
-.step-dot{width:24px;height:24px;background:var(--green);color:var(--white);font-size:13px;font-weight:bold;display:flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0}
+.type-opt-price{font-family:var(--sans);font-size:13px;color:var(--gray3)}
+.type-opt.sel .type-opt-price{color:var(--green3)}
+.sec-title{font-family:var(--display);font-size:19px;font-weight:600;color:var(--black);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--gray5);display:flex;align-items:center;gap:12px}
+.step-dot{width:24px;height:24px;background:var(--green);color:var(--white);font-family:var(--sans);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .form-solo{grid-template-columns:1fr}
 .pay-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-.pay-opt{border:1px solid var(--gray5);padding:14px;text-align:center;cursor:pointer;transition:all .2s;border-radius:2px}
+.pay-opt{border:1px solid var(--gray5);padding:14px;text-align:center;cursor:pointer;transition:all .2s;border-radius:8px}
 .pay-opt:hover{border-color:var(--green)}
 .pay-opt.sel{border:2px solid var(--green);background:var(--green-light)}
 .pay-icon{font-size:25px;margin-bottom:4px}
-.pay-name{font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px}
-.submit-btn{width:100%;margin-top:28px;padding:17px;background:var(--black);color:var(--white);border:none;font-family:var(--serif);font-size:16px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:background .25s;border-radius:2px}
+.pay-name{font-family:var(--sans);font-size:13px;font-weight:700}
+.submit-btn{width:100%;margin-top:28px;padding:16px;background:var(--black);color:var(--white);border:none;font-family:var(--sans);font-size:15.5px;font-weight:700;cursor:pointer;transition:background .25s;border-radius:8px}
 .submit-btn:hover{background:var(--green)}
 .submit-btn:disabled{opacity:.6;cursor:not-allowed}
-.sum-box{background:var(--white);border:1px solid var(--gray5);padding:28px;position:sticky;top:80px}
-.sum-title{font-size:15px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--black)}
-.sum-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dotted var(--gray5);font-size:20px}
-.sum-label{color:var(--gray2)}.sum-val{font-weight:bold}
-.sum-total{display:flex;justify-content:space-between;padding:14px 0 0;margin-top:4px;border-top:2px solid var(--black)}
-.sum-total-label{font-size:18px;font-weight:bold}
-.sum-total-val{font-size:25px;font-weight:bold;color:var(--green)}
-.delivery-box{background:var(--green-pale);border:1px solid var(--green-light);padding:16px;margin-top:16px;font-size:14px;color:var(--gray2);line-height:1.8}
-.delivery-box strong{color:var(--green)}
+.sum-box{background:var(--white);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05),0 12px 32px rgba(10,10,10,.06);padding:28px;position:sticky;top:80px}
+.sum-title{font-family:var(--sans);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--gray3);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--gray5)}
+.sum-row{display:flex;justify-content:space-between;padding:9px 0;font-family:var(--sans);font-size:14.5px}
+.sum-label{color:var(--gray3)}.sum-val{font-weight:700;color:var(--black)}
+.sum-total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 0;margin-top:6px;border-top:1px solid var(--gray5)}
+.sum-total-label{font-family:var(--sans);font-size:15px;font-weight:700}
+.sum-total-val{font-family:var(--display);font-size:26px;font-weight:600;color:var(--green)}
+.delivery-box{background:var(--green-pale);border-radius:10px;padding:18px;margin-top:16px;font-family:var(--sans);font-size:13.5px;color:var(--gray2);line-height:1.85}
+.delivery-box strong{color:var(--green);font-family:var(--sans)}
 
 /* ── Popup confirmation ── */
-.popup-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center;padding:20px}
+.popup-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,10,.6);z-index:300;align-items:center;justify-content:center;padding:20px}
 .popup-overlay.open{display:flex}
-.popup{background:var(--white);padding:40px 36px;max-width:440px;width:100%;text-align:center;border-top:4px solid var(--green)}
-.popup-icon{font-size:55px;margin-bottom:16px}
-.popup-title{font-size:23px;font-weight:bold;color:var(--black);margin-bottom:10px}
-.popup-msg{font-size:16px;color:var(--gray2);line-height:1.7;margin-bottom:24px}
-.popup-id{font-family:'Courier New',monospace;font-size:20px;background:var(--green-pale);border:1px solid var(--green-light);padding:10px 16px;color:var(--green);font-weight:bold;margin-bottom:20px;display:none}
-.popup-close{padding:12px 32px;background:var(--black);color:var(--white);border:none;font-family:var(--serif);font-size:14px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:background .2s}
+.popup{background:var(--white);border-radius:14px;padding:40px 36px;max-width:440px;width:100%;text-align:center}
+.popup-icon{font-size:48px;margin-bottom:16px}
+.popup-title{font-family:var(--display);font-size:22px;font-weight:600;color:var(--black);margin-bottom:10px}
+.popup-msg{font-family:var(--sans);font-size:15px;color:var(--gray2);line-height:1.65;margin-bottom:24px}
+.popup-id{font-family:'Space Mono',monospace;font-size:17px;background:var(--green-pale);border-radius:8px;padding:10px 16px;color:var(--green);font-weight:700;margin-bottom:20px;display:none}
+.popup-close{padding:13px 32px;background:var(--black);color:var(--white);border:none;font-family:var(--sans);font-size:14.5px;font-weight:700;cursor:pointer;border-radius:8px;transition:background .2s}
 .popup-close:hover{background:var(--green)}
 
 @media(max-width:900px){.order-content{grid-template-columns:1fr;padding:20px}.order-hero{padding:28px 20px}.form-box{padding:24px}.form-row{grid-template-columns:1fr}}
-.l-btn-ghost{padding:8px 14px;background:var(--white);color:var(--green);border:1px solid var(--green);border-radius:2px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s,color .2s}
+.l-btn-ghost{padding:9px 14px;background:var(--white);color:var(--green);border:1px solid var(--green);border-radius:7px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
 .l-btn-ghost:hover{background:var(--green);color:var(--white)}
 .emp-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
-.emp-row input{padding:8px 10px;border:1px solid var(--gray5);border-radius:2px;font-size:13px;font-family:inherit}
+.emp-row input{padding:8px 10px;border:1px solid var(--gray5);border-radius:6px;font-size:13px;font-family:var(--sans)}
 .emp-remove{border:none;background:none;color:var(--gray4);cursor:pointer;font-size:16px;padding:0 6px}
 .emp-remove:hover{color:#c0392b}
 @media(max-width:600px){.emp-row{grid-template-columns:1fr}}
@@ -114,7 +123,7 @@
           <div class="pay-opt" onclick="selPay(this)"><div class="pay-icon">💳</div><div class="pay-name">Carte bancaire</div></div>
           <div class="pay-opt" onclick="selPay(this)"><div class="pay-icon">🏦</div><div class="pay-name">Virement</div></div>
       </div-->
-        <button class="submit-btn" id="submit-btn" onclick="submitOrder()">Valider ma commande →</button>
+        <button class="submit-btn" id="submit-btn" onclick="submitOrder()">Valider ma commande</button>
         <p style="text-align:center;font-size:13px;color:var(--gray3);margin-top:10px;">🔒 Paiement sécurisé · Livraison 48h</p>
       </div>
 
@@ -172,7 +181,7 @@
           </div>
         </div>
 
-        <button class="submit-btn" id="b2b-btn" onclick="submitB2B()">Envoyer ma demande de devis →</button>
+        <button class="submit-btn" id="b2b-btn" onclick="submitB2B()">Envoyer ma demande de devis</button>
       </div>
     </div>
 
@@ -282,17 +291,17 @@
           paymentId: d.paymentId,
           amount: d.amount,
           onSuccess: () => { window.location.href = `thank.html?orderId=${encodeURIComponent(d.orderId)}`; },
-          onCancel: () => { btn.disabled = false; btn.textContent = 'Valider ma commande →'; },
+          onCancel: () => { btn.disabled = false; btn.textContent = 'Valider ma commande'; },
         });
       } else {
         showPopup('❌', 'Erreur', d.error || 'Commande non traitée', null);
         btn.disabled = false;
-        btn.textContent = 'Valider ma commande →';
+        btn.textContent = 'Valider ma commande';
       }
     } catch(e) {
       showPopup('❌', 'Erreur réseau', 'Vérifiez votre connexion et réessayez.', null);
       btn.disabled = false;
-      btn.textContent = 'Valider ma commande →';
+      btn.textContent = 'Valider ma commande';
     }
   }
 
@@ -504,7 +513,7 @@
     }
 
     btn.disabled = false;
-    btn.textContent = 'Envoyer ma demande de devis →';
+    btn.textContent = 'Envoyer ma demande de devis';
   }
 
   // Lire le paramètre ?type=b2b dès le chargement
