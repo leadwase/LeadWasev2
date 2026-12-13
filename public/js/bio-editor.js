@@ -1,6 +1,6 @@
 // Éditeur de bio « type Word » : gras, italique, souligné, barré, indice/exposant, titres, police,
 // taille, couleur du texte, surlignage, casse, alignement, listes à puces / numérotées, retraits,
-// interligne, citation, code, lien, ligne de séparation, emoji, effacer la mise en forme.
+// interligne, citation, code, lien, ligne de séparation, effacer la mise en forme.
 // Le contenu est toujours nettoyé (bio-sanitize.js) avant enregistrement et avant affichage.
 import { sanitizeBio, renderBio, normalizeLink, escapeHtml } from './bio-sanitize.js';
 
@@ -19,7 +19,6 @@ const ICON = {
   link: SVG('<path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/>'),
   unlink: SVG('<path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/><path d="M4 4l16 16"/>'),
   hr: SVG('<path d="M3 12h18"/><path d="M7 7h10M7 17h10" opacity=".4"/>'),
-  emoji: SVG('<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>'),
   clear: SVG('<path d="M4 7V4h16v3M9 20h6M12 4v16"/><path d="M3 21L21 3" opacity=".9"/>'),
 };
 
@@ -40,8 +39,6 @@ const COLORS = [
   '#b71c1c', '#e65100', '#f9a825', '#1a7a3c', '#0d47a1', '#4a148c',
   '#ff8a80', '#ffcc80', '#fff59d', '#a5d6a7', '#90caf9', '#ce93d8',
 ];
-const EMOJIS = ['😀', '😊', '😍', '😎', '🤝', '👍', '👋', '🙏', '💪', '🔥', '⭐', '✨', '🎯', '🚀', '💡', '📱', '📞', '✉️', '🌍', '🏆', '💼', '📈', '✅', '❤️', '🎉', '☀️', '🌱', '💎'];
-
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 export function mountBioEditor(host, opts = {}) {
@@ -124,7 +121,7 @@ export function mountBioEditor(host, opts = {}) {
     g.append(s); return s;
   };
 
-  // ── Fenêtres flottantes (couleurs, lien, emoji) ──
+  // ── Fenêtres flottantes (couleurs, lien) ──
   let openPop = null;
   const closePop = () => { if (openPop) { openPop.hidden = true; openPop = null; } };
   document.addEventListener('mousedown', (e) => { if (openPop && !openPop.contains(e.target) && !openPop.__btn.contains(e.target)) closePop(); });
@@ -250,7 +247,7 @@ export function mountBioEditor(host, opts = {}) {
     });
   }), 'bio-sel-lh');
 
-  // Groupe 7 : lien, séparateur, emoji, effacer
+  // Groupe 7 : lien, séparateur, effacer
   g = group();
   const linkBtn = button(g, ICON.link, 'Insérer / modifier un lien (Ctrl+K)', () => {}, null);
   const linkPop = popover(g, linkBtn, (p) => {
@@ -286,16 +283,6 @@ export function mountBioEditor(host, opts = {}) {
   });
   button(g, ICON.unlink, 'Retirer le lien', () => run(() => cmd('unlink')));
   button(g, ICON.hr, 'Ligne de séparation', () => run(() => cmd('insertHorizontalRule')));
-  const emojiBtn = button(g, ICON.emoji, 'Emoji', () => {});
-  popover(g, emojiBtn, (p) => {
-    p.classList.add('bio-pop-emoji');
-    EMOJIS.forEach((em) => {
-      const b = el('button', 'bio-em', em); b.type = 'button';
-      b.addEventListener('mousedown', (e) => e.preventDefault());
-      b.addEventListener('click', () => { run(() => cmd('insertText', em)); closePop(); });
-      p.append(b);
-    });
-  });
   button(g, ICON.clear, 'Effacer la mise en forme', () => run(() => {
     cmd('removeFormat'); cmd('unlink');
     const s = window.getSelection();

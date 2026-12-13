@@ -142,7 +142,7 @@
 
         <!-- ── Profil + Infos ── -->
         <div class="card">
-          <div class="card-head"><span class="card-title">👤 Informations personnelles</span></div>
+          <div class="card-head"><span class="card-title">Informations personnelles</span></div>
           <div class="card-body">
 
           <div class="profile-top-row">
@@ -163,7 +163,7 @@
             <!-- Upload photo (Pro et Business uniquement) -->
             <div id="photo-upload-section" style="display:none" class="photo-upload">
               <label>
-                📷 Changer la photo de profil
+                Changer la photo de profil
                 <input type="file" id="profile-photo" accept="image/jpeg,image/png,image/jpg">
               </label>
               <div class="photo-preview" id="photo-preview"></div>
@@ -171,7 +171,7 @@
           </div>
 
           <div class="edit-sec">
-            <h3>✏️ Modifier mes informations</h3>
+            <h3>Modifier mes informations</h3>
             <div class="edit-grid">
               <div class="f-group"><label class="f-label">Prénom</label><input class="f-input" id="e-first"></div>
               <div class="f-group"><label class="f-label">Nom</label><input class="f-input" id="e-last"></div>
@@ -189,7 +189,7 @@
           </div>
 
           <div class="edit-sec" id="theme-sec">
-            <h3>🎨 Apparence de mon profil</h3>
+            <h3>Apparence de mon profil</h3>
             <div class="f-hint" style="margin:0 0 6px">Choisissez un thème ou personnalisez chaque couleur : fond, vagues, boutons, blocs, textes. Le résultat s'affiche sur votre profil public après enregistrement.</div>
             <div id="theme-host"></div>
             <button class="save-btn" onclick="saveTheme()" style="margin-top:16px">Enregistrer l'apparence</button>
@@ -200,7 +200,7 @@
         <!-- ── Analytics teaser (Pro/Business) ── -->
         <div class="analytics-teaser" id="analytics-teaser" style="display:none">
           <div class="analytics-teaser-info">
-            <h3>📊 Analytics — Statistiques de votre profil</h3>
+            <h3>Analytics — Statistiques de votre profil</h3>
             <p>Consultez vos visites, vos contacts les plus actifs et l'évolution de votre réseau.</p>
           </div>
           <a class="analytics-btn" href="analytics.html">Voir mes stats →</a>
@@ -208,43 +208,43 @@
 
         <!-- ── Réseaux sociaux (Pro/Business) ── -->
         <div class="links-card" id="links-sec" style="display:none">
-          <div class="card-head"><span class="card-title">🔗 Réseaux sociaux &amp; liens</span></div>
+          <div class="card-head"><span class="card-title">Réseaux sociaux &amp; liens</span></div>
           <div class="card-body">
-          <div class="link-row"><div class="link-icon">💼</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">LinkedIn</label><input class="f-input" id="l-li" placeholder="https://linkedin.com/in/..."></div></div>
-          <div class="link-row"><div class="link-icon">📷</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">Instagram</label><input class="f-input" id="l-ig" placeholder="https://instagram.com/..."></div></div>
-          <div class="link-row"><div class="link-icon">🎵</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">TikTok</label><input class="f-input" id="l-tk" placeholder="https://tiktok.com/@..."></div></div>
-          <div class="link-row"><div class="link-icon">📘</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">Facebook</label><input class="f-input" id="l-fb" placeholder="https://facebook.com/..."></div></div>
-          <div class="link-row"><div class="link-icon">📺</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">YouTube</label><input class="f-input" id="l-yt" placeholder="https://youtube.com/@..."></div></div>
-          <div class="link-row"><div class="link-icon">🐦</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">Twitter / X</label><input class="f-input" id="l-tw" placeholder="https://twitter.com/..."></div></div>
+          <div class="link-row"><div class="link-icon" aria-hidden="true">in</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">LinkedIn</label><input class="f-input" id="l-li" placeholder="https://linkedin.com/in/..."></div></div>
+          <div class="link-row"><div class="link-icon" aria-hidden="true">IG</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">Instagram</label><input class="f-input" id="l-ig" placeholder="https://instagram.com/..."></div></div>
+          <div class="link-row"><div class="link-icon" aria-hidden="true">TT</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">TikTok</label><input class="f-input" id="l-tk" placeholder="https://tiktok.com/@..."></div></div>
+          <div class="link-row"><div class="link-icon" aria-hidden="true">f</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">Facebook</label><input class="f-input" id="l-fb" placeholder="https://facebook.com/..."></div></div>
+          <div class="link-row"><div class="link-icon" aria-hidden="true">YT</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">YouTube</label><input class="f-input" id="l-yt" placeholder="https://youtube.com/@..."></div></div>
+          <div class="link-row"><div class="link-icon" aria-hidden="true">X</div><div class="f-group" style="flex:1;margin:0"><label class="f-label">Twitter / X</label><input class="f-input" id="l-tw" placeholder="https://twitter.com/..."></div></div>
           <button class="save-btn" onclick="saveLinks()">Sauvegarder les liens</button>
           </div>
         </div>
 
         <!-- ── Extras (Business uniquement) ── -->
         <div class="extras-card" id="extras-sec" style="display:none">
-          <div class="card-head"><span class="card-title">⚙️ Fonctionnalités Business</span></div>
+          <div class="card-head"><span class="card-title">Fonctionnalités Business</span></div>
           <div class="card-body">
 
           <div class="extras-columns">
             <div class="extras-col">
 
               <div class="extras-section" id="location-section" style="display:none">
-                <h3>📍 Localisation</h3>
+                <h3>Localisation</h3>
                 <div class="edit-grid edit-solo">
                   <div class="f-group">
                     <label class="f-label">Adresse complète</label>
                     <div style="display:flex;gap:8px">
                       <input class="f-input" id="e-location" placeholder="Ex: Avenue Jean-Paul II, Cotonou, Bénin" style="flex:1">
-                      <button type="button" class="geoloc-btn" id="geoloc-btn" style="white-space:nowrap">📍 Ma position</button>
+                      <button type="button" class="geoloc-btn" id="geoloc-btn" style="white-space:nowrap">Ma position</button>
                     </div>
                     <div id="geoloc-status" style="font-size:15px;color:var(--gray3);margin-top:6px;"></div>
                   </div>
                 </div>
-                <div class="map-preview" id="map-preview">🗺️ Aperçu carte — détectez ou saisissez une adresse</div>
+                <div class="map-preview" id="map-preview">Aperçu carte — détectez ou saisissez une adresse</div>
               </div>
 
               <div class="extras-section" id="google-review-section" style="display:none">
-                <h3>⭐ Avis Google</h3>
+                <h3>Avis Google</h3>
                 <div class="edit-grid edit-solo">
                   <div class="f-group">
                     <label class="f-label">ID de fiche établissement Google (Place ID)</label>
@@ -267,19 +267,19 @@
             <div class="extras-col">
 
               <div class="extras-section" id="rdv-section" style="display:none">
-                <h3>📅 Prise de rendez-vous</h3>
+                <h3>Prise de rendez-vous</h3>
                 <div class="edit-grid">
                   <div class="f-group"><label class="f-label">Lien de réservation (Calendly, Cal.com, Google Calendar...)</label><input class="f-input" id="e-rdv" placeholder="https://calendly.com/... ou https://cal.com/..."></div>
                   <div class="f-group"><label class="f-label">Texte du bouton</label><input class="f-input" id="e-rdv-label" value="Prendre rendez-vous"></div>
                 </div>
                 <div style="margin-top:10px">
                   <span style="font-size:13px;color:var(--gray3)">Aperçu bouton :</span><br>
-                  <span class="rdv-preview-btn">📅 Prendre rendez-vous</span>
+                  <span class="rdv-preview-btn">Prendre rendez-vous</span>
                 </div>
               </div>
 
               <div class="extras-section" id="contact-section" style="display:none">
-                <h3>📨 Formulaire de contact</h3>
+                <h3>Formulaire de contact</h3>
                 <div class="edit-grid edit-solo">
                   <div class="f-group"><label class="f-label">Message d'accueil</label><input class="f-input" id="e-contact-msg" placeholder="Contactez-moi via le formulaire..."></div>
                 </div>
@@ -303,19 +303,19 @@
 
         <!-- ── Fonctionnalités verrouillées (Free) ── -->
         <div class="locked-card" id="locked-sec">
-          <div class="locked-title">🔒 Fonctionnalités non disponibles sur Free</div>
-          <div class="locked-item">🔒 Liens réseaux sociaux (LinkedIn, Instagram, TikTok, Facebook, YouTube, Twitter)</div>
-          <div class="locked-item">🔒 Photo de profil</div>
-          <div class="locked-item">🔒 Localisation / Adresse</div>
-          <div class="locked-item">🔒 Prise de rendez-vous</div>
-          <div class="locked-item">🔒 Avis Google</div>
-          <div class="locked-item">🔒 Formulaire de contact</div>
-          <div class="locked-item">🔒 Analytics — statistiques de visites</div>
+          <div class="locked-title">Fonctionnalités non disponibles sur Free</div>
+          <div class="locked-item">Liens réseaux sociaux (LinkedIn, Instagram, TikTok, Facebook, YouTube, Twitter)</div>
+          <div class="locked-item">Photo de profil</div>
+          <div class="locked-item">Localisation / Adresse</div>
+          <div class="locked-item">Prise de rendez-vous</div>
+          <div class="locked-item">Avis Google</div>
+          <div class="locked-item">Formulaire de contact</div>
+          <div class="locked-item">Analytics — statistiques de visites</div>
         </div>
 
         <!-- ── Tableau comparatif plans ── -->
         <div class="plan-compare">
-          <h3>📋 Fonctionnalités par abonnement</h3>
+          <h3>Fonctionnalités par abonnement</h3>
           <div style="overflow-x:auto">
             <table class="plan-table">
               <thead>
@@ -341,7 +341,7 @@
         </div>
 
         <div class="upgrade" id="upgrade-sec">
-          <h3>🚀 Passez à Pro ou Business</h3>
+          <h3>Passez à Pro ou Business</h3>
           <p>Débloquez les réseaux sociaux, la localisation, les rendez-vous, les avis Google, les analytics et bien plus encore.</p>
           <div class="upgrade-btns">
             <a class="ucta ucta-pro" href="offres.html">Passer à Pro — <data data-price="pro">2 999</data> XOF/mois</a>

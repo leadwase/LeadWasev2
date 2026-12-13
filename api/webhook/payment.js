@@ -284,11 +284,11 @@ async function actionWebhook(req, res) {
       secret,
     });
     if (!valid) {
-      console.error('❌ Webhook FeexPay: signature invalide', reason);
+      console.error('Webhook FeexPay: signature invalide', reason);
       return res.status(401).json({ error: 'Signature invalide' });
     }
   } else {
-    console.warn('⚠️ FEEXPAY_WEBHOOK_SECRET non configuré — signature non vérifiée. À activer avant mise en production.');
+    console.warn('FEEXPAY_WEBHOOK_SECRET non configuré — signature non vérifiée. À activer avant mise en production.');
   }
 
   const deliveryId = req.headers['x-feexpay-delivery-id'];
@@ -344,7 +344,7 @@ export default async function handler(req, res) {
     if (action === 'cancel') return await actionCancel(req, res);
     return await actionWebhook(req, res);
   } catch (e) {
-    console.error(`❌ /api/webhook/payment (action=${action || 'webhook'}) error:`, e);
+    console.error(`/api/webhook/payment (action=${action || 'webhook'}) error:`, e);
     if (!res.headersSent) res.status(500).json({ error: e.message });
   }
 }

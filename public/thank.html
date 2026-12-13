@@ -126,7 +126,7 @@ body {
 
 /* ── Subscription hero ── */
 .sub-hero { background:linear-gradient(135deg,#1a7a3c 0%,#0d5c2e 100%); padding:36px 28px; margin-bottom:20px; position:relative; overflow:hidden; text-align:center; }
-.sub-hero::before { content:'⭐'; position:absolute; top:10px; right:20px; font-size:46px; opacity:.15; }
+.sub-hero::before { content:''; position:absolute; top:10px; right:20px; font-size:46px; opacity:.15; }
 .sub-eyebrow { font-size:12px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.5); margin-bottom:8px; }
 .sub-title   { font-size:28px; font-weight:bold; color:var(--white); margin-bottom:12px; }
 .sub-badge   { display:inline-block; background:rgba(255,255,255,.2); padding:6px 18px; border-radius:30px; font-size:16px; font-weight:bold; color:var(--white); margin-bottom:16px; letter-spacing:1px; }
@@ -337,14 +337,14 @@ function renderSubscription(data, subId) {
 
     <div class="sub-hero a2">
       <div class="sub-eyebrow">Fonctionnalités débloquées</div>
-      <div class="sub-title">🎉 Félicitations !</div>
+      <div class="sub-title">Félicitations !</div>
       <div class="sub-badge">${planName} — ${planPrice}</div>
       <div class="sub-message">Vous avez maintenant accès à :</div>
       <ul class="sub-features">${features.map(f=>`<li>${f}</li>`).join('')}</ul>
     </div>
 
     <div class="info-bar a3">
-      <span class="info-icon">✨</span>
+      <span class="info-icon" aria-hidden="true">✓</span>
       <div>
         <div class="info-title">Accès immédiat à toutes vos fonctionnalités</div>
         <div class="info-sub">Votre plan ${planName} est actif. Rendez-vous sur votre tableau de bord pour personnaliser votre profil.</div>
@@ -352,8 +352,8 @@ function renderSubscription(data, subId) {
     </div>
 
     <div class="actions-row">
-      <a href="dashboard.html" class="btn-primary">📱 Accéder à mon espace</a>
-      <a href="offres.html"    class="btn-secondary">⭐ Voir les tarifs</a>
+      <a href="dashboard.html" class="btn-primary">Accéder à mon espace</a>
+      <a href="offres.html"    class="btn-secondary">Voir les tarifs</a>
     </div>
   `;
 
@@ -404,7 +404,7 @@ function renderOrderNotConnected(data, cred, orderId) {
 
     ${leadwaseId && pwd ? `
     <div class="cred-box a2">
-      <div class="cred-title">🔑 Vos identifiants de connexion</div>
+      <div class="cred-title">Vos identifiants de connexion</div>
       <p class="cred-sub">Ces identifiants seront joints à votre carte physique. Conservez-les précieusement — ils donnent accès à votre profil digital LeadWase.</p>
       <div class="cred-grid">
         <div class="cred-item">
@@ -417,14 +417,14 @@ function renderOrderNotConnected(data, cred, orderId) {
         </div>
       </div>
       <div class="cred-warn">
-        <span class="cred-warn-icon">⚠️</span>
+        <span class="cred-warn-icon" aria-hidden="true">!</span>
         <p><strong>Important :</strong> Notez ou prenez en photo ces informations maintenant. Ils vous permettront de vous connecter sur <strong>leadwase.com</strong> et de personnaliser votre profil digital dès réception de votre carte.</p>
       </div>
     </div>
     ` : ''}
 
     <div class="login-cta a3">
-      <div class="lc-icon">🔐</div>
+      <div class="lc-icon" aria-hidden="true">✓</div>
       <div class="lc-title">Prêt à personnaliser votre profil ?</div>
       <p class="lc-sub">Dès réception de votre carte, connectez-vous avec vos identifiants pour activer et personnaliser votre profil digital.</p>
       <div class="lc-steps">
@@ -433,11 +433,11 @@ function renderOrderNotConnected(data, cred, orderId) {
         <div>Entrez votre identifiant <strong>${leadwaseId || 'LW-XXXXX'}</strong> et votre mot de passe</div>
         <div class="lc-step"><div class="lc-num">4</div><div>Personnalisez votre profil et commencez à partager votre carte !</div></div>
       </div>
-      <a href="connexion.html" class="btn-primary" style="display:inline-block;padding:14px 32px">🔑 Se connecter maintenant</a>
+      <a href="connexion.html" class="btn-primary" style="display:inline-block;padding:14px 32px">Se connecter maintenant</a>
     </div>
 
     <div class="next-steps a4">
-      <div class="ns-title">📋 Prochaines étapes</div>
+      <div class="ns-title">Prochaines étapes</div>
       <div class="ns-list">
         <div class="ns-step">
           <div class="ns-dot-col"><div class="ns-dot done">✓</div><div class="ns-line"></div></div>
@@ -475,7 +475,7 @@ function renderOrderNotConnected(data, cred, orderId) {
     </div>
 
     <div class="info-bar a5">
-      <span class="info-icon">📦</span>
+      <span class="info-icon" aria-hidden="true">✓</span>
       <div>
         <div class="info-title">Livraison estimée : 48h après validation</div>
         <div class="info-sub">Votre carte sera livrée à l'adresse indiquée. Vous serez contacté par SMS ou appel avant la livraison.</div>
@@ -483,8 +483,8 @@ function renderOrderNotConnected(data, cred, orderId) {
     </div>
 
     <div class="actions-row">
-      <button class="btn-primary" onclick="window.print()">🖨 Imprimer la confirmation</button>
-      <a href="connexion.html" class="btn-secondary">🔑 Se connecter</a>
+      <button class="btn-primary" onclick="window.print()">Imprimer la confirmation</button>
+      <a href="connexion.html" class="btn-secondary">Se connecter</a>
     </div>
   `;
 
@@ -526,7 +526,7 @@ function renderOrderConnected(data, orderId) {
     </div>
 
     <div class="info-bar a2">
-      <span class="info-icon">📦</span>
+      <span class="info-icon" aria-hidden="true">✓</span>
       <div>
         <div class="info-title">Livraison estimée : 48h après validation</div>
         <div class="info-sub">Vous êtes déjà connecté. Votre carte sera livrée sous 48h à l'adresse indiquée. Profitez-en pour compléter votre profil.</div>
@@ -534,8 +534,8 @@ function renderOrderConnected(data, orderId) {
     </div>
 
     <div class="actions-row">
-      <a href="dashboard.html" class="btn-primary">📱 Aller à mon profil</a>
-      <button class="btn-secondary" onclick="window.print()">🖨 Imprimer</button>
+      <a href="dashboard.html" class="btn-primary">Aller à mon profil</a>
+      <button class="btn-secondary" onclick="window.print()">Imprimer</button>
     </div>
   `;
 
@@ -554,13 +554,13 @@ function renderFallback(msg) {
       <p class="main-sub">Votre paiement a bien été enregistré et est en cours de traitement.</p>
     </div>
     <div class="fallback-box">
-      <div class="fallback-icon">📋</div>
+      <div class="fallback-icon" aria-hidden="true">!</div>
       <div class="fallback-title">Détails temporairement indisponibles</div>
       <div class="fallback-sub">${msg || 'Les détails de votre transaction seront disponibles sous peu. Vérifiez votre email ou contactez le support.'}</div>
     </div>
     <div class="actions-row">
-      <a href="connexion.html"                   class="btn-primary">🔑 Se connecter</a>
-      <a href="mailto:contact@leadwase.com" class="btn-secondary">💬 Contacter le support</a>
+      <a href="connexion.html"                   class="btn-primary">Se connecter</a>
+      <a href="mailto:contact@leadwase.com" class="btn-secondary">Contacter le support</a>
     </div>
   `;
 }

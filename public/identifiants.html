@@ -63,14 +63,14 @@
 
     <div class="dash" id="content" style="display:none">
       <div class="dash-header">
-        <div class="dash-h1">🔑 Identifiants</div>
+        <div class="dash-h1">Identifiants</div>
       </div>
 
 
 
         <!-- Identifiant de connexion -->
         <div class="credentials-card">
-          <div class="card-head"><span class="card-title">🔑 Identifiant de connexion</span></div>
+          <div class="card-head"><span class="card-title">Identifiant de connexion</span></div>
           <div class="card-body">
           <p class="section-desc">Cet identifiant vous permet d'accéder à votre espace LeadWase.</p>
           <div class="login-info-box">
@@ -82,7 +82,7 @@
 
         <!-- Modifier mon mot de passe -->
         <div class="credentials-card pwd-card">
-          <div class="card-head"><span class="card-title">🔒 Modifier mon mot de passe</span></div>
+          <div class="card-head"><span class="card-title">Modifier mon mot de passe</span></div>
           <div class="card-body">
           <p class="pwd-desc">Choisissez un mot de passe sécurisé d'au moins 8 caractères. Il sera utilisé lors de votre prochaine connexion.</p>
 
@@ -92,7 +92,7 @@
                 <label class="f-label">Mot de passe actuel</label>
                 <div class="pwd-input-wrap">
                   <input class="f-input" type="password" id="pwd-current" placeholder="Votre mot de passe actuel" autocomplete="current-password">
-                  <button type="button" class="pwd-toggle-btn" onclick="togglePwd('pwd-current', this)" aria-label="Afficher/masquer">👁️</button>
+                  <button type="button" class="pwd-toggle-btn" onclick="togglePwd('pwd-current', this)" aria-label="Afficher le mot de passe"></button>
                 </div>
               </div>
 
@@ -101,7 +101,7 @@
                 <label class="f-label">Nouveau mot de passe</label>
                 <div class="pwd-input-wrap">
                   <input class="f-input" type="password" id="pwd-new" placeholder="Nouveau mot de passe" autocomplete="new-password" oninput="checkPwdStrength(this.value)">
-                  <button type="button" class="pwd-toggle-btn" onclick="togglePwd('pwd-new', this)" aria-label="Afficher/masquer">👁️</button>
+                  <button type="button" class="pwd-toggle-btn" onclick="togglePwd('pwd-new', this)" aria-label="Afficher le mot de passe"></button>
                 </div>
                 <div class="pwd-strength">
                   <div class="pwd-strength-bar"><div class="pwd-strength-fill" id="pwd-strength-fill"></div></div>
@@ -120,7 +120,7 @@
                 <label class="f-label">Confirmer le nouveau mot de passe</label>
                 <div class="pwd-input-wrap">
                   <input class="f-input" type="password" id="pwd-confirm" placeholder="Répétez le nouveau mot de passe" autocomplete="new-password" oninput="checkPwdMatch()">
-                  <button type="button" class="pwd-toggle-btn" onclick="togglePwd('pwd-confirm', this)" aria-label="Afficher/masquer">👁️</button>
+                  <button type="button" class="pwd-toggle-btn" onclick="togglePwd('pwd-confirm', this)" aria-label="Afficher le mot de passe"></button>
                 </div>
                 <div class="f-hint" id="pwd-match-hint"></div>
               </div>
@@ -132,7 +132,7 @@
 
         <!-- Conseils de sécurité -->
         <div class="credentials-card security-tips-card">
-          <div class="card-head"><span class="card-title">🛡️ Conseils de sécurité</span></div>
+          <div class="card-head"><span class="card-title">Conseils de sécurité</span></div>
           <div class="card-body">
             <ul class="security-tips-list">
               <li><strong>Mot de passe unique</strong> — n'utilisez pas le même mot de passe que sur d'autres sites.</li>
@@ -153,6 +153,7 @@
 <script type="module">
 import { initDashboardAuth, toast } from './js/dashboard-shared.js';
 import { auth, db } from './js/dashboard-shared.js';
+import { renderIcon } from './js/user-sidebar.js';
 import { updatePassword, reauthenticateWithCredential, EmailAuthProvider, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
 
@@ -161,9 +162,12 @@ let lwId = null, currentUser = null, currentLoginEmail = null;
 // ── Afficher/masquer mot de passe ─────────────────────────────────────────────
 window.togglePwd = (inputId, btn) => {
   const input = document.getElementById(inputId);
-  if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
-  else { input.type = 'password'; btn.textContent = '👁️'; }
+  const visible = input.type === 'password';
+  input.type = visible ? 'text' : 'password';
+  btn.innerHTML = renderIcon(visible ? 'eyeOff' : 'eye', 18);
+  btn.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
 };
+document.querySelectorAll('.pwd-toggle-btn').forEach((btn) => { btn.innerHTML = renderIcon('eye', 18); });
 
 // ── Force du mot de passe ─────────────────────────────────────────────────────
 window.checkPwdStrength = (val) => {
@@ -230,7 +234,7 @@ window.changePassword = async () => {
         method: 'POST', headers: { 'Authorization': 'Bearer ' + idToken, 'Content-Type': 'application/json' }, body: '{}',
       });
     } catch (e) { console.warn('Effacement du mot de passe initial non effectué :', e); }
-    toast('✅ Mot de passe modifié avec succès !', 'success');
+    toast('Mot de passe modifié avec succès !', 'success');
     document.getElementById('pwd-current').value = '';
     document.getElementById('pwd-new').value = '';
     document.getElementById('pwd-confirm').value = '';
@@ -255,7 +259,7 @@ window.sendResetEmail = async () => {
   if (!currentLoginEmail) { toast('Email de connexion introuvable', 'error'); return; }
   try {
     await sendPasswordResetEmail(auth, currentLoginEmail);
-    toast('📧 Lien de réinitialisation envoyé à ' + currentLoginEmail, 'success');
+    toast('Lien de réinitialisation envoyé à ' + currentLoginEmail, 'success');
   } catch (err) {
     console.error(err);
     toast('Erreur lors de l\'envoi : ' + err.message, 'error');

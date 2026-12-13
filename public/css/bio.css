@@ -60,14 +60,11 @@
 .bio-in { display: block; width: 100%; margin-bottom: 6px; padding: 8px 10px; border: 1px solid #d5ddd7; border-radius: 6px; font: 14px Inter, system-ui, sans-serif; }
 .bio-in[hidden] { display: none; }
 .bio-err { color: #c62828; font: 12px Inter, system-ui, sans-serif; }
-.bio-pop-emoji { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; width: 260px; }
-.bio-em { width: 32px; height: 32px; border: 0; border-radius: 6px; background: none; font-size: 20px; cursor: pointer; }
-.bio-em:hover { background: #e7efe9; }
 @media (max-width: 640px) {
   .bio-tb { gap: 6px; padding: 6px; }
   .bio-grp { padding-right: 6px; }
   .bio-btn { min-width: 36px; height: 36px; }
   .bio-sel { height: 36px; }
   .bio-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; }
-  .bio-pop-link, .bio-pop-emoji { width: auto; }
+  .bio-pop-link { width: auto; }
 }

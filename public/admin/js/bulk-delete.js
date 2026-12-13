@@ -1,11 +1,11 @@
 // public/admin/js/bulk-delete.js
 // Suppression unitaire / en masse / « tout vider » pour les tableaux admin (commandes, paiements, abonnements, B2B).
 // Le tableau doit rendre ses lignes avec  <tr data-id="…" data-status="…">.  Ce module ajoute tout seul :
-//   • une case à cocher (+ « tout sélectionner ») et un bouton 🗑 sur chaque ligne supprimable,
-//   • un 🔒 sur les lignes protégées (payées, livrées, actives…),
+//   • une case à cocher (+ « tout sélectionner ») et un bouton de suppression par ligne,
+//   • un indicateur sur les lignes protégées (payées, livrées, actives…),
 //   • une barre d'outils : « Supprimer la sélection » et « Vider … » par statut.
 // Les règles de protection sont appliquées côté serveur (lib/adminDelete.js) : cette interface n'est qu'un confort.
-import { api, confirmDialog, toast, esc } from './admin-shared.js';
+import { api, confirmDialog, toast, esc, renderIcon } from './admin-shared.js';
 
 export function attachBulkDelete({ tbody, route, deletable, purges = [], reload, noun = 'élément', fem = false }) {
   const e_ = fem ? 'e' : '';                     // accord : supprimé(e)(s), conservé(e)(s)
@@ -19,9 +19,9 @@ export function attachBulkDelete({ tbody, route, deletable, purges = [], reload,
   bar.className = 'bd-toolbar';
   bar.innerHTML = `
     <span class="bd-count">0 sélectionné</span>
-    <button type="button" class="act-btn bd-danger" data-bd="sel" disabled>🗑 Supprimer la sélection</button>
+    <button type="button" class="act-btn bd-danger" data-bd="sel" disabled>Supprimer la sélection</button>
     <span class="bd-sep"></span>
-    ${purges.map(p => `<button type="button" class="act-btn bd-danger" data-bd="purge" data-status="${esc(p.status)}">🧹 Vider « ${esc(p.label)} » <span class="bd-n">(0)</span></button>`).join('')}`;
+    ${purges.map(p => `<button type="button" class="act-btn bd-danger" data-bd="purge" data-status="${esc(p.status)}">Vider « ${esc(p.label)} » <span class="bd-n">(0)</span></button>`).join('')}`;
   host.parentNode.insertBefore(bar, host);
 
   const rowsOf = () => [...tbody.querySelectorAll('tr[data-id]')];
@@ -51,7 +51,7 @@ export function attachBulkDelete({ tbody, route, deletable, purges = [], reload,
     headRow.insertAdjacentHTML('beforeend', '<th style="width:48px"></th>');
   }
 
-  // ── Lignes : cases et bouton 🗑 ajoutés après chaque rendu ───────────────
+  // ── Cases et boutons de suppression ajoutés après chaque rendu ───────────
   function enhance() {
     tbody.querySelectorAll('tr.empty-row td[colspan]').forEach(td => {
       if (!td.dataset.bd) { td.dataset.bd = '1'; td.colSpan = (parseInt(td.getAttribute('colspan'), 10) || 1) + 2; }
@@ -62,9 +62,9 @@ export function attachBulkDelete({ tbody, route, deletable, purges = [], reload,
       const id = tr.dataset.id, can = OK.has(tr.dataset.status);
       tr.insertAdjacentHTML('afterbegin', can
         ? `<td><input type="checkbox" class="bd-chk" data-id="${esc(id)}" ${selected.has(id) ? 'checked' : ''}></td>`
-        : `<td title="Protégé : payé, livré, actif ou traité" style="text-align:center;opacity:.55">🔒</td>`);
+        : `<td title="Protégé : payé, livré, actif ou traité" style="text-align:center;opacity:.55" aria-label="Protégé">${renderIcon('lock', 16)}</td>`);
       tr.insertAdjacentHTML('beforeend', can
-        ? `<td><button type="button" class="act-btn bd-danger bd-one" data-id="${esc(id)}" title="Supprimer">🗑</button></td>` : '<td></td>');
+        ? `<td><button type="button" class="act-btn bd-danger bd-one" data-id="${esc(id)}" title="Supprimer" aria-label="Supprimer">${renderIcon('trash', 16)}</button></td>` : '<td></td>');
     });
     refreshBar();
   }
@@ -88,7 +88,7 @@ export function attachBulkDelete({ tbody, route, deletable, purges = [], reload,
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('[data-bd]'); if (!b || b.disabled) return;
     if (b.dataset.bd === 'sel') deleteIds([...selected]);
-    else purge(b.dataset.status, b.textContent.replace(/🧹|\(\d+\)/g, '').trim());
+    else purge(b.dataset.status, b.textContent.replace(/\(\d+\)/g, '').trim());
   });
 
   function report(deleted, skipped) {

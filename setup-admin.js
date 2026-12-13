@@ -26,7 +26,7 @@ const ADMIN_EMAIL    = 'supportleadwase@gmail.com';
 const ADMIN_PASSWORD = 'LeadWase@Admin2026!'; // ← change après première connexion
 
 async function setup() {
-  console.log('🚀 Création du compte admin Firebase...');
+  console.log('Création du compte admin Firebase...');
 
   // 1. Créer le compte Firebase Auth
   let userRecord;
@@ -37,11 +37,11 @@ async function setup() {
       displayName:   'Admin LeadWase',
       emailVerified: true,
     });
-    console.log('✅ Compte Firebase Auth créé :', userRecord.uid);
+    console.log('Compte Firebase Auth créé :', userRecord.uid);
   } catch (e) {
     if (e.code === 'auth/email-already-exists') {
       userRecord = await auth.getUserByEmail(ADMIN_EMAIL);
-      console.log('ℹ️  Compte déjà existant, uid récupéré :', userRecord.uid);
+      console.log('Compte déjà existant, uid récupéré :', userRecord.uid);
     } else {
       throw e;
     }
@@ -54,16 +54,16 @@ async function setup() {
     plan:      'admin',
     createdAt: new Date(),
   }, { merge: true });
-  console.log('✅ Document users/' + userRecord.uid + ' créé avec role: admin');
+  console.log('Document users/' + userRecord.uid + ' créé avec role: admin');
 
   // 3. Résumé
   console.log('\n─────────────────────────────────────────');
-  console.log('🎉 Admin prêt !');
+  console.log('Admin prêt !');
   console.log('   Email    :', ADMIN_EMAIL);
   console.log('   Password :', ADMIN_PASSWORD);
   console.log('   UID      :', userRecord.uid);
   console.log('─────────────────────────────────────────');
-  console.log('⚠️  Change le mot de passe après la première connexion.');
+  console.log('Change le mot de passe après la première connexion.');
 }
 
-setup().catch(e => { console.error('❌', e.message); process.exit(1); });
+setup().catch(e => { console.error(e.message); process.exit(1); });

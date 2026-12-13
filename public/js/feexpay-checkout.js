@@ -12,11 +12,11 @@
  */
 (function () {
   const NETWORKS = [
-    { id: 'mtn',     label: 'MTN Mobile Money', icon: '📱' },
-    { id: 'moov',    label: 'Moov Money',       icon: '📲' },
-    { id: 'celtiis', label: 'Celtiis Cash',     icon: '💠' },
-    { id: 'coris',   label: 'Coris Money',      icon: '🏧' },
-    { id: 'bmo',     label: 'B-MO',             icon: '🏦' },
+    { id: 'mtn',     label: 'MTN Mobile Money' },
+    { id: 'moov',    label: 'Moov Money' },
+    { id: 'celtiis', label: 'Celtiis Cash' },
+    { id: 'coris',   label: 'Coris Money' },
+    { id: 'bmo',     label: 'B-MO' },
   ];
 
   let injected = false;
@@ -32,7 +32,6 @@
     .fpay-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
     .fpay-method-btn{border:1px solid #ddd;border-radius:4px;padding:16px 10px;text-align:center;cursor:pointer;background:#fff;transition:.15s}
     .fpay-method-btn:hover{border-color:var(--green,#6ED62A)}
-    .fpay-method-btn .fpay-icon{font-size:24px;display:block;margin-bottom:6px}
     .fpay-networks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
     .fpay-net-btn{border:1px solid #ddd;border-radius:4px;padding:10px 8px;text-align:center;cursor:pointer;font-size:13px;font-weight:600;background:#fff}
     .fpay-net-btn.sel{border:2px solid var(--green,#6ED62A);background:#f3fbe9}
@@ -48,7 +47,8 @@
     .fpay-spinner{width:40px;height:40px;border:4px solid #eee;border-top-color:var(--green,#6ED62A);border-radius:50%;margin:10px auto 18px;animation:fpay-spin 1s linear infinite}
     @keyframes fpay-spin{to{transform:rotate(360deg)}}
     .fpay-center{text-align:center}
-    .fpay-success-icon{font-size:48px;margin-bottom:10px}
+    .fpay-success-icon{width:48px;height:48px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:#e8f5ec;color:#1a7a3c;font-size:28px;font-weight:700}
+    .fpay-success-icon.is-error{background:#fdecec;color:#c0392b}
     .fpay-close{position:absolute;top:14px;right:16px;cursor:pointer;font-size:20px;color:#999;background:none;border:none}
     .fpay-modal{position:relative}
     .fpay-hint{font-size:12px;color:#888;margin:-6px 0 14px}
@@ -98,8 +98,8 @@
         <div class="fpay-title">Choisissez un mode de paiement</div>
         <div class="fpay-amount">${fmtAmount(state.amount)}</div>
         <div class="fpay-methods">
-          <div class="fpay-method-btn" data-m="momo"><span class="fpay-icon">📱</span>Mobile Money</div>
-          <div class="fpay-method-btn" data-m="card"><span class="fpay-icon">💳</span>Carte bancaire</div>
+          <div class="fpay-method-btn" data-m="momo">Mobile Money</div>
+          <div class="fpay-method-btn" data-m="card">Carte bancaire</div>
         </div>
       `);
       modal.querySelector('.fpay-close').onclick = cancelAndClose;
@@ -115,7 +115,7 @@
         <div class="fpay-sub">${fmtAmount(state.amount)} — choisissez votre réseau</div>
         ${error ? `<div class="fpay-error">${error}</div>` : ''}
         <div class="fpay-networks">
-          ${NETWORKS.map(n => `<div class="fpay-net-btn${state.network === n.id ? ' sel' : ''}" data-n="${n.id}">${n.icon} ${n.label}</div>`).join('')}
+          ${NETWORKS.map(n => `<div class="fpay-net-btn${state.network === n.id ? ' sel' : ''}" data-n="${n.id}">${n.label}</div>`).join('')}
         </div>
         <div class="fpay-field">
           <label>Numéro de téléphone</label>
@@ -188,7 +188,7 @@
       if (state.pollTimer) clearInterval(state.pollTimer);
       render(`
         <div class="fpay-center">
-          <div class="fpay-success-icon">✅</div>
+          <div class="fpay-success-icon" aria-hidden="true">✓</div>
           <div class="fpay-title">Paiement confirmé</div>
           <div class="fpay-sub">Merci ! Nous finalisons votre commande...</div>
         </div>
@@ -200,7 +200,7 @@
       if (state.pollTimer) clearInterval(state.pollTimer);
       render(`
         <div class="fpay-center">
-          <div class="fpay-success-icon">❌</div>
+          <div class="fpay-success-icon is-error" aria-hidden="true">✕</div>
           <div class="fpay-title">Paiement échoué</div>
           <div class="fpay-sub">${msg || 'La transaction a été refusée ou annulée.'}</div>
           <button class="fpay-btn" id="fpay-retry">Réessayer</button>

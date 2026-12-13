@@ -127,7 +127,7 @@ export default async function handler(req, res) {
 
   } catch (e) {
     // Jamais de données personnelles (req.body) dans les journaux, jamais de détail interne au client.
-    console.error('❌ Erreur création commande :', e.message);
+    console.error('Erreur création commande :', e.message);
     return res.status(500).json({ error: 'Erreur serveur interne' });
   }
 }

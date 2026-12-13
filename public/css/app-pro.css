@@ -112,7 +112,7 @@ button, input, select, textarea { font-family: inherit; }
 .save-btn:hover { background: var(--green2); border-color: var(--green2); }
 .save-btn:disabled { background: #d0d5dd; border-color: #d0d5dd; box-shadow: none; }
 .link-row { gap: 12px; margin-bottom: 14px; }
-.link-icon { width: 36px; height: 36px; font-size: 17px; display: flex; align-items: center; justify-content: center; background: #f2f4f7; border-radius: 10px; }
+.link-icon { width: 36px; height: 36px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: #f2f4f7; border-radius: 10px; }
 .extras-section { border-top: 1px solid var(--pro-line); padding-top: 22px; margin-top: 22px; }
 .geoloc-btn { padding: 0 18px; font-size: 14px; border-radius: var(--pro-radius-sm); }
 .map-preview { border-radius: 12px; font-size: 14px; border-color: var(--pro-line); }

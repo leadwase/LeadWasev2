@@ -5,6 +5,8 @@
 import { initializeApp }    from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, getIdToken }
                             from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+import { renderIcon } from '../../js/user-sidebar.js';
+export { renderIcon };
 
 const cfg  = await fetch('/api/config').then(r => r.json());
 const app  = initializeApp(cfg, 'admin-app');
@@ -164,18 +166,18 @@ window.generateAccess = async (orderId) => {
   try {
     const d = await api('orders?action=generate-credentials', { method: 'POST', body: JSON.stringify({ orderId }) });
     if (!d.success) throw new Error(d.error || 'Erreur inconnue');
-    toast(`✅ Accès générés — Identifiant : ${d.leadwaseId} / Mot de passe : ${d.password || '(déjà généré précédemment)'}`, 'success');
+    toast(`Accès générés — Identifiant : ${d.leadwaseId} / Mot de passe : ${d.password || '(déjà généré précédemment)'}`, 'success');
     document.dispatchEvent(new CustomEvent('admin:orders-updated'));
   } catch (e) {
-    toast('❌ Erreur : ' + e.message, 'error');
+    toast('Erreur : ' + e.message, 'error');
   }
 };
 
 // ── Copie presse-papier ─────────────────────────────────────────
 window.copyText = (text) => navigator.clipboard.writeText(text);
 window.copyFullCredentials = (lid, login, pwd) => {
-  navigator.clipboard.writeText(`🔐 Vos identifiants LeadWase :\nIdentifiant : ${login}\nMot de passe : ${pwd}`);
-  toast('✅ Identifiants copiés !', 'success');
+  navigator.clipboard.writeText(`Vos identifiants LeadWase :\nIdentifiant : ${login}\nMot de passe : ${pwd}`);
+  toast('Identifiants copiés !', 'success');
 };
 
 // ── Sidebar / topbar ─────────────────────────────────────────────
@@ -215,6 +217,39 @@ async function loadSidebarCounts() {
 
 // ── Auth : à appeler depuis chaque page avec sa fonction de chargement ──
 export function initAuth(onReady) {
+  const sidebarIcons = {
+    'nav-dashboard': 'chart',
+    'nav-commandes': 'package',
+    'nav-utilisateurs': 'user',
+    'nav-messages': 'message',
+    'nav-credentials': 'key',
+    'nav-b2b': 'file',
+    'nav-paiements': 'creditCard',
+    'nav-abonnements': 'refresh',
+    'nav-parametres': 'settings',
+    'nav-notifications': 'bell',
+  };
+  const sidebarIconsByHref = {
+    'dashboard.html': 'chart',
+    'commandes.html': 'package',
+    'utilisateurs.html': 'user',
+    'messages.html': 'message',
+    'credentials.html': 'key',
+    'b2b.html': 'file',
+    'paiements.html': 'creditCard',
+    'ambassadeurs.html': 'handshake',
+    'abonnements.html': 'refresh',
+    'parametres.html': 'settings',
+    'notifications.html': 'bell',
+  };
+  document.querySelectorAll('aside.sidebar .sb-item').forEach((item) => {
+    const icon = item.querySelector('.ico');
+    if (!icon) return;
+    const name = sidebarIcons[item.id] || sidebarIconsByHref[item.getAttribute('href')];
+    if (name) icon.innerHTML = renderIcon(name, 19);
+    icon.setAttribute('aria-hidden', 'true');
+  });
+
   document.getElementById('topbar-date').textContent =
     new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 

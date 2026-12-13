@@ -34,18 +34,18 @@
         <div class="sb-logo-sub">Administration</div>
       </div>
       <div class="sb-section">Principal</div>
-      <a class="sb-item" href="dashboard.html" id="nav-dashboard"><span class="ico">📊</span> Tableau de bord</a>
-      <a class="sb-item" href="commandes.html" id="nav-commandes"><span class="ico">📦</span> Commandes<span class="sb-badge" id="sb-pending-count">0</span></a>
-      <a class="sb-item" href="utilisateurs.html" id="nav-utilisateurs"><span class="ico">👤</span> Utilisateurs</a>
-      <a class="sb-item" href="messages.html" id="nav-messages"><span class="ico">✉️</span> Messages</a>
-      <a class="sb-item" href="credentials.html" id="nav-credentials"><span class="ico">🔑</span> Credentials<span class="sb-badge" id="sb-cred-count">0</span></a>
-      <a class="sb-item" href="b2b.html" id="nav-b2b"><span class="ico">📋</span> Devis B2B<span class="sb-badge" id="sb-b2b-count">0</span></a>
+      <a class="sb-item" href="dashboard.html" id="nav-dashboard"><span class="ico"></span> Tableau de bord</a>
+      <a class="sb-item" href="commandes.html" id="nav-commandes"><span class="ico"></span> Commandes<span class="sb-badge" id="sb-pending-count">0</span></a>
+      <a class="sb-item" href="utilisateurs.html" id="nav-utilisateurs"><span class="ico"></span> Utilisateurs</a>
+      <a class="sb-item" href="messages.html" id="nav-messages"><span class="ico"></span> Messages</a>
+      <a class="sb-item" href="credentials.html" id="nav-credentials"><span class="ico"></span> Credentials<span class="sb-badge" id="sb-cred-count">0</span></a>
+      <a class="sb-item" href="b2b.html" id="nav-b2b"><span class="ico"></span> Devis B2B<span class="sb-badge" id="sb-b2b-count">0</span></a>
       <div class="sb-section">Finances</div>
-      <a class="sb-item" href="paiements.html" id="nav-paiements"><span class="ico">💳</span> Paiements</a>
-      <a class="sb-item" href="abonnements.html" id="nav-abonnements"><span class="ico">🔄</span> Abonnements</a>
+      <a class="sb-item" href="paiements.html" id="nav-paiements"><span class="ico"></span> Paiements</a>
+      <a class="sb-item" href="abonnements.html" id="nav-abonnements"><span class="ico"></span> Abonnements</a>
       <div class="sb-section">Système</div>
-      <a class="sb-item active" href="parametres.html" id="nav-parametres"><span class="ico">⚙️</span> Paramètres</a>
-      <a class="sb-item" href="notifications.html" id="nav-notifications"><span class="ico">🔔</span> Notifications<span class="sb-badge" id="sb-notif-count" style="display:none">0</span></a>
+      <a class="sb-item active" href="parametres.html" id="nav-parametres"><span class="ico"></span> Paramètres</a>
+      <a class="sb-item" href="notifications.html" id="nav-notifications"><span class="ico"></span> Notifications<span class="sb-badge" id="sb-notif-count" style="display:none">0</span></a>
       <div class="sb-bottom">
         <div class="sb-user" id="sb-user-email">—</div>
         <button class="sb-logout" onclick="doLogout()">Déconnexion</button>
@@ -70,11 +70,11 @@
             <!-- Tarifs Cartes -->
             <div class="settings-card">
               <div class="settings-card-head">
-                <h3>💳 Tarifs — Commandes Cartes</h3>
+                <h3>Tarifs — Commandes Cartes</h3>
               </div>
               <div class="settings-body">
                 <div class="settings-info-box">
-                  <strong>💡 Comment ça fonctionne</strong>
+                  <strong>Comment ça fonctionne</strong>
                   Ces prix sont sauvegardés dans Firebase (collection <code>settings</code>, document <code>prices</code>) et lus dynamiquement par les APIs de commande et d'abonnement <strong>et affichés automatiquement sur le site</strong> (accueil, Offres, Commander, tableau de bord). Un changement est visible en moins d'une minute.
                 </div>
                 <div class="price-row">
@@ -93,11 +93,11 @@
             <!-- Tarifs Abonnements -->
             <div class="settings-card">
               <div class="settings-card-head">
-                <h3>🔄 Tarifs — Abonnements</h3>
+                <h3>Tarifs — Abonnements</h3>
               </div>
               <div class="settings-body">
                 <div class="settings-info-box">
-                  <strong>💡 Impact immédiat</strong>
+                  <strong>Impact immédiat</strong>
                   Les nouveaux abonnements utilisent ces prix. Les abonnements existants ne sont pas modifiés.
                 </div>
                 <div class="price-row">
@@ -128,11 +128,11 @@
           <div class="settings-grid">
             <div class="settings-card">
               <div class="settings-card-head">
-                <h3>🏢 Tarifs — Abonnements entreprises (B2B)</h3>
+                <h3>Tarifs — Abonnements entreprises (B2B)</h3>
               </div>
               <div class="settings-body">
                 <div class="settings-info-box">
-                  <strong>💡 Un seul abonnement annuel pour toute l'équipe</strong>
+                  <strong>Un seul abonnement annuel pour toute l'équipe</strong>
                   Prix annuel payé une fois par le chef d'équipe, valable pour l'équipe entière et le chef d'équipe (quel que soit le nombre de cartes). Affiché dans la liste « Forfait souhaité » de la page Commander et sur la page Tarifs des comptes entreprises.
                 </div>
                 <div class="price-row">
@@ -161,7 +161,7 @@
 
           <!-- Bouton global de sauvegarde -->
           <div class="settings-card" style="max-width:500px">
-            <div class="settings-card-head"><h3>⚡ Sauvegarder les prix</h3></div>
+            <div class="settings-card-head"><h3>Sauvegarder les prix</h3></div>
             <div class="settings-body">
               <div class="price-row" style="border:none;padding-top:0">
                 <div class="price-info">
@@ -169,7 +169,7 @@
                   <div class="price-desc" id="prices-preview">Chargement des prix actuels...</div>
                 </div>
               </div>
-              <button class="save-prices-btn" id="save-prices-btn" onclick="savePrices()">💾 Enregistrer les nouveaux prix</button>
+              <button class="save-prices-btn" id="save-prices-btn" onclick="savePrices()">Enregistrer les nouveaux prix</button>
               <div class="save-msg" id="save-msg"></div>
             </div>
           </div>
@@ -236,13 +236,13 @@ window.savePrices = async () => {
   const b2bBusiness = parseInt(document.getElementById('price-b2b-business').value) || 0;
 
   if (classic <= 0 || pro <= 0 || business <= 0 || b2bPro <= 0 || b2bBusiness <= 0) {
-    msg.textContent = '⚠️ Tous les prix doivent être supérieurs à 0.';
+    msg.textContent = 'Tous les prix doivent être supérieurs à 0.';
     msg.className   = 'save-msg err';
     return;
   }
 
   btn.disabled = true;
-  btn.textContent = '⏳ Enregistrement...';
+  btn.textContent = 'Enregistrement...';
   msg.textContent = '';
   msg.className   = 'save-msg';
 
@@ -252,18 +252,18 @@ window.savePrices = async () => {
       body: JSON.stringify({ prices: { classic, pro, business, b2bPro, b2bBusiness } }),
     });
     if (d.success) {
-      msg.textContent = '✅ Prix mis à jour avec succès !';
+      msg.textContent = 'Prix mis à jour avec succès !';
       msg.className   = 'save-msg ok';
       updatePricesPreview({ classic, pro, business });
     } else {
       throw new Error(d.error || 'Erreur inconnue');
     }
   } catch(e) {
-    msg.textContent = `❌ Erreur : ${e.message}`;
+    msg.textContent = `Erreur : ${e.message}`;
     msg.className   = 'save-msg err';
   } finally {
     btn.disabled    = false;
-    btn.textContent = '💾 Enregistrer les nouveaux prix';
+    btn.textContent = 'Enregistrer les nouveaux prix';
     setTimeout(() => { msg.textContent = ''; msg.className = 'save-msg'; }, 5000);
   }
 };

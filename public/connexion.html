@@ -35,7 +35,7 @@
 
       <div class="info-box" id="info-box">
         <p>
-          <strong>🔑 Connectez-vous avec vos identifiants de carte.</strong><br>
+          <strong>Connectez-vous avec vos identifiants de carte.</strong><br>
           Votre compte email ne correspond à aucun profil LeadWase. Utilisez l'identifiant <strong>LW-XXXXX</strong> et le mot de passe fournis avec votre carte physique.
         </p>
       </div>
@@ -54,7 +54,7 @@
         <label class="l-label">Mot de passe</label>
         <div class="l-input-wrap">
           <input class="f-input l-input" id="pwd" type="password" placeholder="••••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-          <button type="button" class="pwd-eye" onclick="toggleEye('pwd',this)" aria-label="Afficher">👁️</button>
+          <button type="button" class="pwd-eye" onclick="toggleEye('pwd',this)" aria-label="Afficher"></button>
         </div>
       </div>
 
@@ -99,7 +99,7 @@
           <label class="l-label">Mot de passe actuel</label>
           <div class="l-input-wrap">
             <input class="f-input l-input" id="r-current" type="password" placeholder="Votre mot de passe actuel" autocomplete="current-password" onkeydown="if(event.key==='Enter')verifyIdentity()">
-            <button type="button" class="pwd-eye" onclick="toggleEye('r-current',this)" aria-label="Afficher">👁️</button>
+            <button type="button" class="pwd-eye" onclick="toggleEye('r-current',this)" aria-label="Afficher"></button>
           </div>
         </div>
         <button class="l-btn" id="verify-btn" onclick="verifyIdentity()">Vérifier mon identité</button>
@@ -112,7 +112,7 @@
           <label class="l-label">Nouveau mot de passe</label>
           <div class="l-input-wrap">
             <input class="f-input l-input" id="r-new" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password" oninput="onNewPwdInput(this.value)">
-            <button type="button" class="pwd-eye" onclick="toggleEye('r-new',this)" aria-label="Afficher">👁️</button>
+            <button type="button" class="pwd-eye" onclick="toggleEye('r-new',this)" aria-label="Afficher"></button>
           </div>
           <div class="pwd-strength">
             <div class="pwd-strength-bar"><div class="pwd-strength-fill" id="r-strength-fill"></div></div>
@@ -129,7 +129,7 @@
           <label class="l-label">Confirmer le nouveau mot de passe</label>
           <div class="l-input-wrap">
             <input class="f-input l-input" id="r-confirm" type="password" placeholder="Répétez le nouveau mot de passe" autocomplete="new-password" oninput="onConfirmInput()" onkeydown="if(event.key==='Enter')doChangePassword()">
-            <button type="button" class="pwd-eye" onclick="toggleEye('r-confirm',this)" aria-label="Afficher">👁️</button>
+            <button type="button" class="pwd-eye" onclick="toggleEye('r-confirm',this)" aria-label="Afficher"></button>
           </div>
           <div class="pwd-match-hint" id="r-match-hint"></div>
         </div>
@@ -139,7 +139,7 @@
 
       <!-- ÉTAPE 3 -->
       <div id="reset-step-3" style="display:none;text-align:center;padding:20px 0">
-        <div style="font-size:48px;margin-bottom:14px">✅</div>
+        <div style="width:48px;height:48px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#e8f5ec;color:#1a7a3c;font-size:26px;font-weight:700" aria-hidden="true">✓</div>
         <div style="font-size:20px;font-weight:700;color:var(--ink);margin-bottom:8px">Mot de passe modifié !</div>
         <p style="font-size:15px;color:var(--muted);line-height:1.6;margin-bottom:24px">
           Votre nouveau mot de passe est actif. Vous pouvez maintenant vous connecter.
@@ -153,6 +153,7 @@
 
 <script type="module">
 import { auth, db } from './js/firebase-config.js';
+import { renderIcon } from './js/user-sidebar.js';
 import {
   signInWithEmailAndPassword,
   reauthenticateWithCredential,
@@ -186,9 +187,12 @@ window.showPanel = (id) => {
 window.toggleEye = (inputId, btn) => {
   const input = document.getElementById(inputId);
   if (!input) return;
-  if (input.type === 'password') { input.type = 'text';     btn.textContent = '🙈'; }
-  else                           { input.type = 'password'; btn.textContent = '👁️'; }
+  const visible = input.type === 'password';
+  input.type = visible ? 'text' : 'password';
+  btn.innerHTML = renderIcon(visible ? 'eyeOff' : 'eye', 18);
+  btn.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
 };
+document.querySelectorAll('.pwd-eye').forEach((btn) => { btn.innerHTML = renderIcon('eye', 18); });
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Utilitaire central : connecte un user et écrit firebaseUid dans le profil

@@ -27,7 +27,7 @@
 .pros-stat.c-purple::after { background: #7c3aed; }
 .pros-stat-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
 .pros-stat-label { font-size:12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray4); }
-.pros-stat-icon { font-size:17px; opacity: .85; }
+.pros-stat-icon { display: none; }
 .pros-stat-val { font-size:37px; font-weight: 700; color: var(--black); font-family: 'Space Mono', monospace; line-height: 1; }
 .pros-stat-sub { font-size:13px; color: var(--gray4); margin-top: 6px; }
 .pros-stat-sub.up { color: var(--green); }
@@ -51,7 +51,7 @@
   padding: 8px 12px 8px 30px; font-size:14px; color: var(--black); width: 190px; font-family: var(--serif);
 }
 .pros-search input::placeholder { color: var(--gray4); }
-.pros-search::before { content: '🔍'; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size:13px; opacity: .6; }
+.pros-search::before { content: ''; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size:13px; opacity: .6; }
 .pros-filter-btn { padding: 8px 14px; border-radius: 3px; font-size:14px; font-weight: 600; border: 1px solid var(--gray5); background: var(--white); color: var(--gray3); cursor: pointer; font-family: var(--serif); }
 .pros-filter-btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
 
@@ -84,6 +84,7 @@
   cursor: pointer; text-decoration: none; font-size:15px;
 }
 .pros-act-btn:hover { background: var(--gray6); }
+.pros-act-btn svg { display: block; width: 16px; height: 16px; }
 .pros-act-btn.del:hover { background: #fdecec; border-color: #e8a3a3; color: #c0392b; }
 
 @media (max-width: 900px) {

@@ -119,12 +119,12 @@ body{font-family:var(--sans)}
         <div style="height:1px;background:var(--gray5);margin:24px 0"></div>
         <!--div class="sec-title"><span class="step-dot">3</span>Mode de paiement</div-->
         <!--div class="pay-row">
-          <div class="pay-opt sel" onclick="selPay(this)"><div class="pay-icon">📱</div><div class="pay-name">Mobile Money</div></div>
-          <div class="pay-opt" onclick="selPay(this)"><div class="pay-icon">💳</div><div class="pay-name">Carte bancaire</div></div>
-          <div class="pay-opt" onclick="selPay(this)"><div class="pay-icon">🏦</div><div class="pay-name">Virement</div></div>
+          <div class="pay-opt sel" onclick="selPay(this)"><div class="pay-icon"></div><div class="pay-name">Mobile Money</div></div>
+          <div class="pay-opt" onclick="selPay(this)"><div class="pay-icon"></div><div class="pay-name">Carte bancaire</div></div>
+          <div class="pay-opt" onclick="selPay(this)"><div class="pay-icon"></div><div class="pay-name">Virement</div></div>
       </div-->
         <button class="submit-btn" id="submit-btn" onclick="submitOrder()">Valider ma commande</button>
-        <p style="text-align:center;font-size:13px;color:var(--gray3);margin-top:10px;">🔒 Paiement sécurisé · Livraison 48h</p>
+        <p style="text-align:center;font-size:13px;color:var(--gray3);margin-top:10px;">Paiement sécurisé · Livraison 48h</p>
       </div>
 
       <!-- Formulaire B2B -->
@@ -172,7 +172,7 @@ body{font-family:var(--sans)}
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
               <button type="button" class="l-btn-ghost" id="b2b-add-employee-btn">+ Ajouter un employé</button>
               <label class="l-btn-ghost" style="cursor:pointer;display:inline-flex;align-items:center">
-                📎 Importer (CSV, Excel, Word)
+                 Importer (CSV, Excel, Word)
                 <input type="file" id="b2b-import-file" accept=".csv,.xlsx,.xls,.docx" style="display:none">
               </label>
             </div>
@@ -224,7 +224,7 @@ body{font-family:var(--sans)}
 <!-- ── Popup confirmation ── -->
 <div class="popup-overlay" id="popup">
   <div class="popup">
-    <div class="popup-icon" id="popup-icon">✅</div>
+    <div class="popup-icon" id="popup-icon">✓</div>
     <div class="popup-title" id="popup-title">Demande envoyée !</div>
     <div class="popup-msg" id="popup-msg">Notre équipe vous contacte sous 24h avec un devis personnalisé.</div>
     <div class="popup-id" id="popup-ref"></div>
@@ -304,12 +304,12 @@ body{font-family:var(--sans)}
           onCancel: () => { btn.disabled = false; btn.textContent = 'Valider ma commande'; },
         });
       } else {
-        showPopup('❌', 'Erreur', d.error || 'Commande non traitée', null);
+        showPopup('✕', 'Erreur', d.error || 'Commande non traitée', null);
         btn.disabled = false;
         btn.textContent = 'Valider ma commande';
       }
     } catch(e) {
-      showPopup('❌', 'Erreur réseau', 'Vérifiez votre connexion et réessayez.', null);
+      showPopup('✕', 'Erreur réseau', 'Vérifiez votre connexion et réessayez.', null);
       btn.disabled = false;
       btn.textContent = 'Valider ma commande';
     }
@@ -394,20 +394,20 @@ body{font-family:var(--sans)}
         const result = await mammoth.extractRawText({ arrayBuffer: buf });
         rows = result.value.split(/\r?\n/).map(line => line.split(/[,;\t]/));
       } else {
-        status.textContent = '❌ Format non pris en charge (CSV, Excel ou Word uniquement).';
+        status.textContent = 'Format non pris en charge (CSV, Excel ou Word uniquement).';
         return;
       }
 
       const parsed = parseEmployeeRows(rows);
       if (!parsed.length) {
-        status.textContent = "⚠️ Aucun employé détecté dans le fichier. Vérifiez qu'il contient nom/email/téléphone (une ligne par employé).";
+        status.textContent = "Aucun employé détecté dans le fichier. Vérifiez qu'il contient nom/email/téléphone (une ligne par employé).";
         return;
       }
       b2bEmployees = b2bEmployees.concat(parsed);
       renderEmployees();
-      status.textContent = `✅ ${parsed.length} employé(s) importé(s).`;
+      status.textContent = `${parsed.length} employé(s) importé(s).`;
     } catch (e) {
-      status.textContent = '❌ Erreur import : ' + e.message;
+      status.textContent = 'Erreur import : ' + e.message;
     } finally {
       ev.target.value = '';
     }
@@ -469,12 +469,12 @@ body{font-family:var(--sans)}
     const subPlan = document.getElementById('b2b-plan').value;
 
     if (!company || !name || !email) {
-      showPopup('⚠️', 'Champs manquants', 'Veuillez renseigner l\'entreprise, le responsable et l\'email.', null);
+      showPopup('!', 'Champs manquants', 'Veuillez renseigner l\'entreprise, le responsable et l\'email.', null);
       return;
     }
     if (qty === 'custom') {
       const q = b2bQuantity();
-      if (!q) { showPopup('⚠️', 'Nombre de cartes', 'Saisissez un nombre de cartes valide (entier entre 1 et 100 000).', null); return; }
+      if (!q) { showPopup('!', 'Nombre de cartes', 'Saisissez un nombre de cartes valide (entier entre 1 et 100 000).', null); return; }
       qty = `${q.exact} cartes`;
     }
 
@@ -504,7 +504,7 @@ body{font-family:var(--sans)}
       const d = await r.json();
       if (d.success) {
         showPopup(
-          '✅',
+          '✓',
           'Demande B2B envoyée !',
           'Notre équipe vous contacte sous 24h avec un devis personnalisé pour ' + company + '.',
           'Référence : ' + (d.orderId ? d.orderId.slice(-6).toUpperCase() : '—')
@@ -516,10 +516,10 @@ body{font-family:var(--sans)}
         renderEmployees();
         document.getElementById('b2b-import-status').textContent = '';
       } else {
-        showPopup('❌', 'Erreur', d.error || 'Demande non traitée', null);
+        showPopup('✕', 'Erreur', d.error || 'Demande non traitée', null);
       }
     } catch(e) {
-      showPopup('❌', 'Erreur réseau', 'Vérifiez votre connexion et réessayez.', null);
+      showPopup('✕', 'Erreur réseau', 'Vérifiez votre connexion et réessayez.', null);
     }
 
     btn.disabled = false;

@@ -29,7 +29,6 @@
 <body>
 
 <div id="access-denied">
-  <div style="font-size:55px">👥</div>
   <h2>Mon équipe réservé aux comptes entreprise</h2>
   <p>Cette page n'est disponible que pour les comptes créés via une commande B2B (chef d'entreprise).</p>
   <a href="dashboard.html">Retour à mon profil</a>
@@ -74,7 +73,7 @@
             <div class="pros-sub">Gérez les cartes et identifiants de vos employés</div>
           </div>
           <div class="pros-actions">
-            <button class="pros-btn" id="order-cards-btn">🛒 Commander des cartes</button>
+            <button class="pros-btn" id="order-cards-btn">Commander des cartes</button>
             <button class="pros-btn primary" id="add-member-btn">+ Ajouter un employé</button>
           </div>
         </div>
@@ -116,17 +115,17 @@
         </div>
         <div class="pros-stats">
           <div class="pros-stat c-green">
-            <div class="pros-stat-top"><span class="pros-stat-label">Total visites</span><span class="pros-stat-icon">👁️</span></div>
+            <div class="pros-stat-top"><span class="pros-stat-label">Total visites</span></div>
             <div class="pros-stat-val" id="team-total-views">–</div>
             <div class="pros-stat-sub up">30 derniers jours</div>
           </div>
           <div class="pros-stat c-blue">
-            <div class="pros-stat-top"><span class="pros-stat-label">Total interactions</span><span class="pros-stat-icon">👆</span></div>
+            <div class="pros-stat-top"><span class="pros-stat-label">Total interactions</span></div>
             <div class="pros-stat-val" id="team-total-clicks">–</div>
             <div class="pros-stat-sub">Clics, appels, emails...</div>
           </div>
           <div class="pros-stat c-purple">
-            <div class="pros-stat-top"><span class="pros-stat-label">Prospects captés</span><span class="pros-stat-icon">🤝</span></div>
+            <div class="pros-stat-top"><span class="pros-stat-label">Prospects captés</span></div>
             <div class="pros-stat-val" id="team-total-prospects">–</div>
             <div class="pros-stat-sub">Toute l'équipe</div>
           </div>
@@ -156,7 +155,7 @@
             <div class="pros-sub">Tous les contacts captés via chaque carte de votre équipe</div>
           </div>
           <div class="pros-actions">
-            <button class="pros-btn" id="export-team-csv-btn">📤 Exporter CSV</button>
+            <button class="pros-btn" id="export-team-csv-btn">Exporter CSV</button>
           </div>
         </div>
 
@@ -170,11 +169,11 @@
               <div class="pros-search"><input id="team-prospects-search" type="text" placeholder="Rechercher..."></div>
               <select class="pros-filter-btn" id="team-filter-status" style="padding-right:8px">
                 <option value="">Tous les statuts</option>
-                <option value="nouveau">🆕 Nouveau</option>
-                <option value="contacte">📞 Contacté</option>
-                <option value="qualifie">✅ Qualifié</option>
-                <option value="converti">💰 Converti</option>
-                <option value="perdu">❌ Perdu</option>
+                <option value="nouveau">Nouveau</option>
+                <option value="contacte">Contacté</option>
+                <option value="qualifie">Qualifié</option>
+                <option value="converti">Converti</option>
+                <option value="perdu">Perdu</option>
               </select>
             </div>
           </div>
@@ -224,6 +223,7 @@
 <script src="js/feexpay-checkout.js"></script>
 <script type="module">
 import { initDashboardAuth, toast, auth, confirmDialog } from './js/dashboard-shared.js';
+import { renderIcon } from './js/user-sidebar.js';
 
 let lwId = null, allMembers = [], editingId = null, pricePerCard = 0, maxExtraCards = 50;
 
@@ -266,9 +266,9 @@ function renderTable() {
       <td><span class="pros-badge lien">${(m.plan || 'free').toUpperCase()}</span></td>
       <td>
         <div class="pros-act">
-          <button class="pros-act-btn" title="Modifier" onclick="editMember('${m.leadwaseId}')">✏️</button>
-          <button class="pros-act-btn" title="Voir le profil public" onclick="window.open('/p/${esc(m.publicSlug)}','_blank')">🔗</button>
-          <button class="pros-act-btn del" title="Régénérer le mot de passe" onclick="regenPassword('${m.leadwaseId}')">🔄</button>
+          <button class="pros-act-btn" title="Modifier" aria-label="Modifier" onclick="editMember('${m.leadwaseId}')">${renderIcon('edit', 16)}</button>
+          <button class="pros-act-btn" title="Voir le profil public" aria-label="Voir le profil public" onclick="window.open('/p/${esc(m.publicSlug)}','_blank')">${renderIcon('external', 16)}</button>
+          <button class="pros-act-btn del" title="Régénérer le mot de passe" aria-label="Régénérer le mot de passe" onclick="regenPassword('${m.leadwaseId}')">${renderIcon('refresh', 16)}</button>
         </div>
       </td>
     </tr>
@@ -461,7 +461,7 @@ let allTeamProspects = [];
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-const STATUS_LABELS = { nouveau: '🆕 Nouveau', contacte: '📞 Contacté', qualifie: '✅ Qualifié', converti: '💰 Converti', perdu: '❌ Perdu' };
+const STATUS_LABELS = { nouveau: 'Nouveau', contacte: 'Contacté', qualifie: 'Qualifié', converti: 'Converti', perdu: 'Perdu' };
 const STATUS_COLORS  = { nouveau: '#6ea8ff', contacte: '#e8a13a', qualifie: '#5fbf6d', converti: '#1a7a3c', perdu: '#c0392b' };
 
 function fmtProspectDate(v) {
@@ -500,7 +500,7 @@ function renderTeamProspects() {
         </select>
       </td>
       <td><span class="pros-badge lien">${esc(p.cardOwnerName)}</span></td>
-      <td>${p.source === 'nfc' ? '<span class="pros-badge nfc">📶 NFC</span>' : p.source === 'formulaire' ? '<span class="pros-badge lien">📝 Formulaire</span>' : '<span class="pros-badge lien">🔗 Lien</span>'}</td>
+      <td>${p.source === 'nfc' ? '<span class="pros-badge nfc">NFC</span>' : p.source === 'formulaire' ? '<span class="pros-badge lien">Formulaire</span>' : '<span class="pros-badge lien">Lien</span>'}</td>
       <td style="color:var(--gray4);font-size:13px">${fmtProspectDate(p.createdAt)}</td>
     </tr>
   `;

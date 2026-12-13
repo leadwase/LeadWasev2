@@ -34,18 +34,18 @@
         <div class="sb-logo-sub">Administration</div>
       </div>
       <div class="sb-section">Principal</div>
-      <a class="sb-item" href="dashboard.html" id="nav-dashboard"><span class="ico">📊</span> Tableau de bord</a>
-      <a class="sb-item" href="commandes.html" id="nav-commandes"><span class="ico">📦</span> Commandes<span class="sb-badge" id="sb-pending-count">0</span></a>
-      <a class="sb-item" href="utilisateurs.html" id="nav-utilisateurs"><span class="ico">👤</span> Utilisateurs</a>
-      <a class="sb-item" href="messages.html" id="nav-messages"><span class="ico">✉️</span> Messages</a>
-      <a class="sb-item" href="credentials.html" id="nav-credentials"><span class="ico">🔑</span> Credentials<span class="sb-badge" id="sb-cred-count">0</span></a>
-      <a class="sb-item" href="b2b.html" id="nav-b2b"><span class="ico">📋</span> Devis B2B<span class="sb-badge" id="sb-b2b-count">0</span></a>
+      <a class="sb-item" href="dashboard.html" id="nav-dashboard"><span class="ico"></span> Tableau de bord</a>
+      <a class="sb-item" href="commandes.html" id="nav-commandes"><span class="ico"></span> Commandes<span class="sb-badge" id="sb-pending-count">0</span></a>
+      <a class="sb-item" href="utilisateurs.html" id="nav-utilisateurs"><span class="ico"></span> Utilisateurs</a>
+      <a class="sb-item" href="messages.html" id="nav-messages"><span class="ico"></span> Messages</a>
+      <a class="sb-item" href="credentials.html" id="nav-credentials"><span class="ico"></span> Credentials<span class="sb-badge" id="sb-cred-count">0</span></a>
+      <a class="sb-item" href="b2b.html" id="nav-b2b"><span class="ico"></span> Devis B2B<span class="sb-badge" id="sb-b2b-count">0</span></a>
       <div class="sb-section">Finances</div>
-      <a class="sb-item" href="paiements.html" id="nav-paiements"><span class="ico">💳</span> Paiements</a>
-      <a class="sb-item" href="abonnements.html" id="nav-abonnements"><span class="ico">🔄</span> Abonnements</a>
+      <a class="sb-item" href="paiements.html" id="nav-paiements"><span class="ico"></span> Paiements</a>
+      <a class="sb-item" href="abonnements.html" id="nav-abonnements"><span class="ico"></span> Abonnements</a>
       <div class="sb-section">Système</div>
-      <a class="sb-item" href="parametres.html" id="nav-parametres"><span class="ico">⚙️</span> Paramètres</a>
-      <a class="sb-item active" href="notifications.html" id="nav-notifications"><span class="ico">🔔</span> Notifications<span class="sb-badge" id="sb-notif-count" style="display:none">0</span></a>
+      <a class="sb-item" href="parametres.html" id="nav-parametres"><span class="ico"></span> Paramètres</a>
+      <a class="sb-item active" href="notifications.html" id="nav-notifications"><span class="ico"></span> Notifications<span class="sb-badge" id="sb-notif-count" style="display:none">0</span></a>
       <div class="sb-bottom">
         <div class="sb-user" id="sb-user-email">—</div>
         <button class="sb-logout" onclick="doLogout()">Déconnexion</button>
@@ -100,11 +100,14 @@
 </div>
 
 <script type="module">
-import { initAuth, api, fmtDateTime, toast, setNotifBadge } from './js/admin-shared.js';
+import { initAuth, api, fmtDateTime, toast, setNotifBadge, renderIcon } from './js/admin-shared.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ICONS = { b2b: '📋', order_paid: '📦', provision_error: '🛠️', payment_failed: '💳', feexpay_error: '⚠️',
-  sub_expiring: '⏳', sub_overdue: '🔄', sub_expired: '⌛', sub_new: '🎉' };
+const ICONS = {
+  b2b: 'file', order_paid: 'package', provision_error: 'settings', payment_failed: 'creditCard',
+  feexpay_error: 'settings', sub_expiring: 'clock', sub_overdue: 'refresh',
+  sub_expired: 'clock', sub_new: 'star',
+};
 const FILTERS = [
   { key: 'all',    label: 'Tout',          test: () => true },
   { key: 'action', label: 'À traiter',     test: n => n.level === 'action' },
@@ -136,12 +139,12 @@ function render() {
   const rows = all.filter(f.test);
   const list = document.getElementById('notif-list');
   if (!rows.length) {
-    list.innerHTML = `<div class="notif-empty">${all.length ? 'Aucune notification dans cette catégorie.' : '🎉 Rien à signaler pour le moment.'}</div>`;
+    list.innerHTML = `<div class="notif-empty">${all.length ? 'Aucune notification dans cette catégorie.' : 'Rien à signaler pour le moment.'}</div>`;
   } else {
     list.innerHTML = rows.map(n => {
       const safeLink = /^[a-z0-9-]+\.html$/.test(n.link || '') ? n.link : null;
       return `<div class="notif-item lvl-${esc(n.level)} ${n.unread ? 'unread' : ''}">
-        <div class="notif-ico">${ICONS[n.type] || '🔔'}</div>
+        <div class="notif-ico" aria-hidden="true">${renderIcon(ICONS[n.type] || 'bell', 20)}</div>
         <div class="notif-body">
           <div class="notif-title">${n.unread ? '<span class="notif-dot" title="Non lue"></span>' : ''}${esc(n.title)}${n.level === 'action' ? '<span class="notif-tag">À traiter</span>' : ''}</div>
           <div class="notif-detail">${esc(n.detail)}</div>

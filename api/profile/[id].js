@@ -1863,7 +1863,7 @@ export default async function handler(req, res) {
     return res.json({ success: true, profile: toPublicProfile(profileData), plan: profileData.plan || 'free', slug });
 
   } catch (e) {
-    console.error('❌ Erreur API profil:', e);
+    console.error('Erreur API profil:', e);
     res.status(500).json({ error: 'Erreur serveur' });
   }
 }

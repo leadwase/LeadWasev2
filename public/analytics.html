@@ -436,7 +436,6 @@ body { font-family: var(--serif); background: var(--gray6); color: var(--black);
 <body>
 
 <div id="access-denied">
-  <div style="font-size:55px">📊</div>
   <h2>Analytics réservé aux abonnés Pro & Business</h2>
   <p>Passez à un plan supérieur pour accéder aux statistiques de visites de votre profil.</p>
   <a href="offres.html">Voir les tarifs</a>
@@ -465,7 +464,7 @@ body { font-family: var(--serif); background: var(--gray6); color: var(--black);
 
     <div id="content" style="display:none">
       <div class="analytics-header">
-        <div class="analytics-h1">📊 Analytics</div>
+        <div class="analytics-h1">Analytics</div>
         <div class="period-selector">
           <button class="period-btn" data-period="7">7 jours</button>
           <button class="period-btn active" data-period="30">30 jours</button>
@@ -497,7 +496,7 @@ body { font-family: var(--serif); background: var(--gray6); color: var(--black);
       </div>
 
       <div class="card">
-        <div class="card-head"><span class="card-title"><i>📈</i> Scans &amp; vues par jour</span></div>
+        <div class="card-head"><span class="card-title">Scans &amp; vues par jour</span></div>
         <div class="chart-container">
           <div class="chart-area" id="chart-area"></div>
         </div>
@@ -505,13 +504,13 @@ body { font-family: var(--serif); background: var(--gray6); color: var(--black);
 
       <div class="two-col-grid">
         <div class="section-box">
-          <div class="card-head"><span class="card-title"><i>🔍</i> Sources de trafic</span></div>
+          <div class="card-head"><span class="card-title">Sources de trafic</span></div>
           <div class="section-body" id="sources-list">
             <div class="empty-state">Chargement...</div>
           </div>
         </div>
         <div class="section-box">
-          <div class="card-head"><span class="card-title"><i>🕐</i> Activité récente</span></div>
+          <div class="card-head"><span class="card-title">Activité récente</span></div>
           <div class="section-body" id="visits-list">
             <div class="empty-state">Chargement...</div>
           </div>
@@ -751,16 +750,16 @@ function buildRecentVisits(visits) {
     let typeLabel = '';
     
     const LABELS = {
-      profile_view: v.via === 'scan' ? '📲 Scan NFC / QR' : '👁️ Vue',
-      vcard_download: '📇 Contact enregistré',
-      click_phone: '📞 Téléphone', click_email: '✉️ Email', click_website: '🌐 Site web',
-      click_whatsapp: '💬 WhatsApp', click_appointment: '📅 Rendez-vous', click_xchg: '🤝 Échange',
-      click_contact_form: '📝 Formulaire', click_google_review: '⭐ Avis Google',
+      profile_view: v.via === 'scan' ? 'Scan NFC / QR' : 'Vue',
+      vcard_download: 'Contact enregistré',
+      click_phone: 'Téléphone', click_email: 'Email', click_website: 'Site web',
+      click_whatsapp: 'WhatsApp', click_appointment: 'Rendez-vous', click_xchg: 'Échange',
+      click_contact_form: 'Formulaire', click_google_review: 'Avis Google',
     };
     if (LABELS[v.type]) typeLabel = LABELS[v.type];
-    else if (v.type && v.type.startsWith('click_social_')) typeLabel = '📱 ' + v.type.replace('click_social_', '');
-    else if (v.type && v.type.startsWith('click_')) typeLabel = '🔗 Clic';
-    else typeLabel = '👁️ Vue';
+    else if (v.type && v.type.startsWith('click_social_')) typeLabel = v.type.replace('click_social_', '');
+    else if (v.type && v.type.startsWith('click_')) typeLabel = 'Clic';
+    else typeLabel = 'Vue';
 
     const source = v.source || 'Direct';
     return `

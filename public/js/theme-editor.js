@@ -104,7 +104,7 @@ export function mountThemeEditor(host, opts = {}) {
     }
     const w = contrastWarnings(theme);
     warn.hidden = !w.length;
-    warn.innerHTML = w.length ? '<b>⚠ Lisibilité :</b><ul>' + w.map((m) => `<li>${m}</li>`).join('') + '</ul>' : '';
+    warn.innerHTML = w.length ? '<b> Lisibilité :</b><ul>' + w.map((m) => `<li>${m}</li>`).join('') + '</ul>' : '';
   }
   function changed() { if (opts.onChange) opts.onChange(); }
 

@@ -28,7 +28,6 @@
 
   <!-- Bannière : utilisateur non connecté -->
   <div class="login-banner" id="login-banner">
-    <span class="login-banner-icon">🔐</span>
     <div>
       <div class="login-banner-title">Connectez-vous pour accéder aux abonnements</div>
       <div class="login-banner-sub">
@@ -36,22 +35,21 @@
         puis commandez d'abord votre carte avant de choisir un plan.
       </div>
       <div class="login-banner-btns">
-        <a href="connexion.html?redirect=offres" class="login-banner-cta">🔑 Se connecter</a>
-        <a href="commander.html" class="login-banner-cta secondary">🃏 Commander une carte</a>
+        <a href="connexion.html?redirect=offres" class="login-banner-cta">Se connecter</a>
+        <a href="commander.html" class="login-banner-cta secondary">Commander une carte</a>
       </div>
     </div>
   </div>
 
   <!-- Bannière : connecté mais pas de carte -->
   <div class="carte-banner" id="carte-banner">
-    <span class="carte-banner-icon">⚠️</span>
     <div>
       <div class="carte-banner-title">Vous devez posséder une carte LeadWase pour vous abonner</div>
       <div class="carte-banner-sub">
         Un abonnement débloque des fonctionnalités supplémentaires sur votre profil digital.<br>
         Commandez d'abord votre carte physique, puis revenez choisir votre plan.
       </div>
-      <a href="commander.html" class="carte-banner-cta">🃏 Commander ma carte</a>
+      <a href="commander.html" class="carte-banner-cta">Commander ma carte</a>
     </div>
   </div>
 
@@ -80,7 +78,7 @@
       <span class="plan-btn outline" id="btn-free" style="cursor:default">Inclus avec la carte</span>
     </div>
     <div class="plan-col featured">
-      <div class="rec-badge">⭐ Recommandé</div>
+      <div class="rec-badge">Recommandé</div>
       <div class="plan-name">Pro</div>
       <div class="plan-duration-picker" data-plan="pro">
         <button class="dur-btn active" data-months="1">1 mois</button>
@@ -214,7 +212,7 @@
 
 <div class="err-popup-overlay" id="err-popup-overlay">
   <div class="err-popup">
-    <div class="err-popup-icon">⚠️</div>
+    <div class="err-popup-icon" aria-hidden="true">!</div>
     <div class="err-popup-msg" id="err-popup-msg"></div>
     <button class="err-popup-close" onclick="document.getElementById('err-popup-overlay').classList.remove('open')">Fermer</button>
   </div>
@@ -383,7 +381,7 @@ onAuthStateChanged(auth, async user => {
   currentUser = user;
 
   // Récupérer plan + vérifier carte en parallèle
-// ✅ Nouveau — lit le plan dans 'profiles' via firebaseUid
+//  Nouveau — lit le plan dans 'profiles' via firebaseUid
 const [profilesSnap, hasCarte] = await Promise.all([
   getDocs(query(collection(db, 'profiles'), where('firebaseUid', '==', user.uid), limit(1))),
   checkCarte(user),

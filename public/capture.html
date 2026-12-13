@@ -28,7 +28,8 @@
   .legal { font-size:12px; color:var(--gray3); margin-top:14px; line-height:1.5; text-align:center; }
   .legal a { color:var(--gray3); text-decoration:underline; }
   .state { text-align:center; padding:12px 0; }
-  .state .icon { font-size:44px; margin-bottom:10px; }
+  .state .icon { width:48px;height:48px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:#e8f5ec;color:var(--green);font:700 26px Arial,sans-serif; }
+  #invalid .icon { background:#fdecec;color:#c0392b; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -39,13 +40,13 @@
   <div id="loading" class="state"><p class="sub">Chargement…</p></div>
 
   <div id="invalid" class="state" hidden>
-    <div class="icon">🔗</div>
+    <div class="icon" aria-hidden="true">!</div>
     <h1>Lien invalide</h1>
     <p class="sub">Ce formulaire n'existe pas ou n'est plus disponible.</p>
   </div>
 
   <div id="done" class="state" hidden>
-    <div class="icon">✅</div>
+    <div class="icon" aria-hidden="true">✓</div>
     <h1>Merci !</h1>
     <p class="sub" id="done-text">Vos coordonnées ont bien été transmises. Vous serez recontacté très prochainement.</p>
   </div>
