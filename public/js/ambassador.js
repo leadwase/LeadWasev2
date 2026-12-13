@@ -1,4 +1,6 @@
-import { auth } from './firebase-config.js';
+import { auth, db } from './dashboard-shared.js';
+import { renderUserSidebar } from './user-sidebar.js';
+import { doc, getDoc, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
 import {
   createUserWithEmailAndPassword, onAuthStateChanged, updateProfile,
 } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
@@ -23,26 +25,6 @@ const browserId = () => {
   }
   return value;
 };
-
-const menuButton = $('amb-menu-button');
-const sidebar = $('amb-sidebar');
-const sidebarOverlay = $('amb-sidebar-overlay');
-function setSidebarOpen(open) {
-  sidebar.classList.toggle('open', open);
-  sidebarOverlay.classList.toggle('open', open);
-  document.body.classList.toggle('amb-sidebar-open', open);
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
-  sidebar.setAttribute('aria-hidden', String(!open));
-  if (open) sidebar.querySelector('.amb-sidebar-link')?.focus();
-  else menuButton.focus();
-}
-menuButton.addEventListener('click', () => setSidebarOpen(menuButton.getAttribute('aria-expanded') !== 'true'));
-sidebarOverlay.addEventListener('click', () => setSidebarOpen(false));
-sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setSidebarOpen(false)));
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') setSidebarOpen(false);
-});
 
 function notice(message, kind = 'error') {
   const node = $('notice');
@@ -80,6 +62,47 @@ if (referralCode && /^[A-Fa-f0-9]{10}$/.test(referralCode)) {
 
 let currentUser = null;
 let currentData = null;
+
+async function setupClientSidebar(user) {
+  let lwId = null;
+  let profile = null;
+  const userDoc = await getDoc(doc(db, 'users', user.uid));
+  const userData = userDoc.exists() ? userDoc.data() : {};
+  lwId = userData.leadwaseId || null;
+  if (lwId) {
+    const profileDoc = await getDoc(doc(db, 'profiles', lwId));
+    if (profileDoc.exists()) profile = profileDoc.data();
+  }
+  if (!profile && user.email) {
+    const match = user.email.match(/^(lw-\d+)@leadwase\.internal$/i);
+    if (match) {
+      lwId = match[1].toUpperCase();
+      const profileDoc = await getDoc(doc(db, 'profiles', lwId));
+      if (profileDoc.exists()) profile = profileDoc.data();
+    }
+  }
+  if (!profile) {
+    const profileQuery = await getDocs(query(collection(db, 'profiles'), where('firebaseUid', '==', user.uid)));
+    if (!profileQuery.empty) {
+      const profileDoc = profileQuery.docs[0];
+      lwId = profileDoc.id;
+      profile = profileDoc.data();
+    }
+  }
+  if (!profile || !lwId || profile.disabled) return false;
+
+  document.body.classList.add('amb-client-layout', 'has-user-bottom-nav');
+  $('sb-av').textContent = (profile.firstName || '?')[0];
+  $('sb-name').textContent = `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'Utilisateur';
+  $('sb-plan').textContent = (profile.plan || userData.plan || 'free').toUpperCase();
+  renderUserSidebar({
+    lwId,
+    plan: profile.plan || userData.plan || 'free',
+    isTeamOwner: !!profile.isTeamOwner,
+    user,
+  });
+  return true;
+}
 
 async function enroll() {
   try {
@@ -163,7 +186,6 @@ function renderDashboard(data) {
   const ambassador = data.ambassador;
   const activeAt = dateValue(ambassador.activeAt);
   if (!activeAt || activeAt > new Date()) {
-    $('amb-bottom-nav').classList.add('amb-hidden');
     $('waiting-card').classList.remove('amb-hidden');
     $('dashboard-card').classList.add('amb-hidden');
     $('payout-card').classList.add('amb-hidden');
@@ -172,7 +194,6 @@ function renderDashboard(data) {
     return;
   }
   $('waiting-card').classList.add('amb-hidden');
-  $('amb-bottom-nav').classList.remove('amb-hidden');
   $('dashboard-card').classList.remove('amb-hidden');
   $('payout-card').classList.remove('amb-hidden');
   $('clip-card').classList.remove('amb-hidden');
@@ -206,7 +227,6 @@ async function loadDashboard() {
       $('space').classList.add('amb-hidden');
       $('join').classList.remove('amb-hidden');
       $('signup-fields').classList.add('amb-hidden');
-      $('amb-bottom-nav').classList.add('amb-hidden');
     }
   } catch (error) {
     notice(error.message || 'Impossible de charger votre espace ambassadeur.');
@@ -225,11 +245,6 @@ document.querySelectorAll('[data-copy-template]').forEach(button => button.addEv
     await navigator.clipboard.writeText($(button.dataset.copyTemplate).textContent);
     notice('Message copié.', 'ok');
   } catch { notice('Copie impossible dans ce navigateur.'); }
-}));
-
-document.querySelectorAll('.amb-bottom-nav a').forEach(link => link.addEventListener('click', () => {
-  document.querySelectorAll('.amb-bottom-nav a').forEach(item => item.removeAttribute('aria-current'));
-  link.setAttribute('aria-current', 'location');
 }));
 
 $('request-payout').addEventListener('click', async () => {
@@ -262,14 +277,20 @@ $('submit-clip').addEventListener('click', async () => {
   finally { $('submit-clip').disabled = false; }
 });
 
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
   currentUser = user;
   if (user) {
     $('signup-fields').classList.add('amb-hidden');
+    try {
+      await setupClientSidebar(user);
+    } catch (error) {
+      console.error('[ambassador] client sidebar:', error);
+    }
     loadDashboard();
   } else {
     $('signup-fields').classList.remove('amb-hidden');
-    $('amb-bottom-nav').classList.add('amb-hidden');
+    document.body.classList.remove('amb-client-layout', 'has-user-bottom-nav');
+    document.getElementById('user-bottom-nav')?.remove();
   }
 });
 setInterval(() => { if (currentUser && currentData) loadDashboard(); }, 30000);
