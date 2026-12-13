@@ -73,6 +73,27 @@
     }
   }
   .extras-columns .extras-col > .extras-section:last-child { margin-bottom: 0; }
+
+  @media (max-width: 800px) {
+    #content.dash > .dash-header {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    #content.dash > .dash-header .dash-h1 {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      font-size: clamp(20px, 6vw, 26px);
+    }
+    #content.dash > .dash-header .dash-pub {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 7px 8px;
+      font-size: clamp(11px, 3.4vw, 14px);
+    }
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
