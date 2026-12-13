@@ -24,6 +24,26 @@ const browserId = () => {
   return value;
 };
 
+const menuButton = $('amb-menu-button');
+const sidebar = $('amb-sidebar');
+const sidebarOverlay = $('amb-sidebar-overlay');
+function setSidebarOpen(open) {
+  sidebar.classList.toggle('open', open);
+  sidebarOverlay.classList.toggle('open', open);
+  document.body.classList.toggle('amb-sidebar-open', open);
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  sidebar.setAttribute('aria-hidden', String(!open));
+  if (open) sidebar.querySelector('.amb-sidebar-link')?.focus();
+  else menuButton.focus();
+}
+menuButton.addEventListener('click', () => setSidebarOpen(menuButton.getAttribute('aria-expanded') !== 'true'));
+sidebarOverlay.addEventListener('click', () => setSidebarOpen(false));
+sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setSidebarOpen(false)));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') setSidebarOpen(false);
+});
+
 function notice(message, kind = 'error') {
   const node = $('notice');
   node.textContent = message;

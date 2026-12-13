@@ -34,8 +34,31 @@
     .amb-two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.amb-hidden{display:none!important}.amb-foot{color:var(--amb-muted);font-size:12px;text-align:center;margin-top:24px}
     .amb-bottom-nav{display:none}
     .amb-faq-card{scroll-margin-top:90px}
+    .amb-mobile-topbar,.amb-sidebar,.amb-sidebar-overlay{display:none}
     @media(max-width:900px){
       body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+      .main-nav,.nav-mobile-panel{display:none!important}
+      .amb-mobile-topbar{position:sticky;top:0;z-index:180;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;background:#fff;border-bottom:1px solid var(--amb-line);box-shadow:0 2px 8px #15233b0a}
+      .amb-mobile-brand{font-size:21px;font-weight:800;color:var(--amb-ink);text-decoration:none}.amb-mobile-brand em{color:var(--amb-green);font-style:normal}
+      .amb-menu-button{width:40px;height:40px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:0;border-radius:8px;background:#f1f4f6;cursor:pointer}
+      .amb-menu-button span{width:20px;height:2px;background:#253142;border-radius:2px;transition:transform .2s,opacity .2s}
+      .amb-menu-button[aria-expanded="true"] span:first-child{transform:translateY(7px) rotate(45deg)}
+      .amb-menu-button[aria-expanded="true"] span:nth-child(2){opacity:0}
+      .amb-menu-button[aria-expanded="true"] span:last-child{transform:translateY(-7px) rotate(-45deg)}
+      .amb-sidebar-overlay{position:fixed;inset:0;z-index:240;display:block;background:rgba(10,18,28,.48);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+      .amb-sidebar{position:fixed;inset:0 auto 0 0;z-index:250;display:flex;flex-direction:column;width:min(300px,85vw);padding:18px 14px;background:#111827;color:#fff;box-shadow:12px 0 36px #07111f30;transform:translateX(-105%);transition:transform .24s ease}
+      .amb-sidebar.open{transform:translateX(0)}
+      .amb-sidebar-overlay.open{opacity:1;visibility:visible}
+      .amb-sidebar-brand{display:block;padding:6px 12px 20px;font-size:22px;font-weight:800;color:#fff;text-decoration:none;border-bottom:1px solid #ffffff18}
+      .amb-sidebar-brand em{color:#6ed62a;font-style:normal}
+      .amb-sidebar-label{padding:18px 12px 7px;color:#aab4c3;font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+      .amb-sidebar-link{display:flex;align-items:center;gap:12px;padding:12px;border-radius:9px;color:#e3e8ef;text-decoration:none;font-size:14px;font-weight:600}
+      .amb-sidebar-link:hover,.amb-sidebar-link:focus-visible{background:#ffffff12;color:#fff}
+      .amb-sidebar-icon{width:22px;text-align:center;font-size:17px}
+      .amb-sidebar-spacer{flex:1}
+      .amb-sidebar-footer{padding:12px;border-top:1px solid #ffffff18;color:#aab4c3;font-size:12px}
+      .amb-sidebar-footer a{color:#d8e0e9;text-decoration:underline}
+      body.amb-sidebar-open{overflow:hidden}
       .amb-bottom-nav{position:fixed;z-index:110;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--amb-line);box-shadow:0 -5px 20px #15233b12}
       .amb-bottom-nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;color:#596579;text-decoration:none;font-size:10px;font-weight:650;border-radius:8px}
       .amb-bottom-nav a span:first-child{font-size:17px;line-height:1}
@@ -48,6 +71,28 @@
 </head>
 <body>
   <div id="site-header"></div>
+  <header class="amb-mobile-topbar">
+    <a class="amb-mobile-brand" href="/">Lead<em>Wase</em></a>
+    <button class="amb-menu-button" id="amb-menu-button" type="button" aria-label="Ouvrir le menu" aria-controls="amb-sidebar" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+  <div class="amb-sidebar-overlay" id="amb-sidebar-overlay"></div>
+  <aside class="amb-sidebar" id="amb-sidebar" aria-label="Menu principal" aria-hidden="true">
+    <a class="amb-sidebar-brand" href="/">Lead<em>Wase</em></a>
+    <div class="amb-sidebar-label">Navigation</div>
+    <a class="amb-sidebar-link" href="/"><span class="amb-sidebar-icon" aria-hidden="true">⌂</span>Accueil</a>
+    <a class="amb-sidebar-link" href="/offres.html"><span class="amb-sidebar-icon" aria-hidden="true">⭐</span>Nos offres</a>
+    <a class="amb-sidebar-link" href="/commander.html"><span class="amb-sidebar-icon" aria-hidden="true">🛒</span>Commander une carte</a>
+    <a class="amb-sidebar-link" href="#join"><span class="amb-sidebar-icon" aria-hidden="true">🤝</span>Devenir ambassadeur</a>
+    <div class="amb-sidebar-label">Mon espace</div>
+    <a class="amb-sidebar-link" href="#dashboard-card"><span class="amb-sidebar-icon" aria-hidden="true">🔗</span>Parrainage</a>
+    <a class="amb-sidebar-link" href="#clip-card"><span class="amb-sidebar-icon" aria-hidden="true">🎬</span>Clipping</a>
+    <a class="amb-sidebar-link" href="#payout-card"><span class="amb-sidebar-icon" aria-hidden="true">💸</span>Retraits</a>
+    <a class="amb-sidebar-link" href="#faq-card"><span class="amb-sidebar-icon" aria-hidden="true">❔</span>Règles et FAQ</a>
+    <div class="amb-sidebar-spacer"></div>
+    <div class="amb-sidebar-footer">Déjà client ? <a href="/connexion.html">Connexion</a><br><br><a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">CGU</a></div>
+  </aside>
   <main class="amb-wrap">
     <section class="amb-hero">
       <h1>Mon Espace Ambassadeur</h1>
