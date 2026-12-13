@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mon Espace Ambassadeur — LeadWase</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root{--amb-green:#6ed62a;--amb-ink:#111827;--amb-muted:#687386;--amb-line:#e6e9ef}
+    body{background:#f7f8fa;color:var(--amb-ink);font-family:Inter,Arial,sans-serif}
+    .amb-wrap{width:min(1080px,calc(100% - 32px));margin:36px auto 72px}
+    .amb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+    .amb-brand{font-size:22px;font-weight:800;color:var(--amb-ink);text-decoration:none}.amb-brand em{color:var(--amb-green);font-style:normal}
+    .amb-head a:last-child{color:#384152;text-decoration:none}
+    .amb-hero,.amb-card{background:#fff;border:1px solid var(--amb-line);border-radius:16px;padding:26px;margin-bottom:18px;box-shadow:0 6px 24px #15233b08}
+    .amb-hero{background:linear-gradient(120deg,#10251a,#163c24);color:#fff;padding:36px}
+    .amb-hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}.amb-hero p{max-width:680px;color:#d4e5d7;line-height:1.6;margin:0}
+    .amb-card h2{font-size:20px;margin:0 0 16px}.amb-sub{color:var(--amb-muted);font-size:14px;line-height:1.6}
+    .amb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+    .amb-stat{border:1px solid var(--amb-line);border-radius:12px;padding:16px}.amb-stat strong{display:block;font-size:25px;margin-bottom:5px}.amb-stat span{font-size:12px;color:var(--amb-muted)}
+    .amb-link-row{display:flex;gap:8px;margin:15px 0}.amb-link-row input{min-width:0;flex:1}
+    input,select,button,textarea{font:inherit}input,select{width:100%;padding:11px 12px;border:1px solid #d5dbe5;border-radius:8px;background:#fff;box-sizing:border-box}
+    label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+    .amb-btn{border:0;border-radius:8px;background:var(--amb-ink);color:#fff;padding:11px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    .amb-btn.green{background:#277b32}.amb-btn:disabled{opacity:.5;cursor:not-allowed}.amb-btn.light{background:#edf1f5;color:#18212f}
+    .amb-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.amb-form-grid .wide{grid-column:1/-1}
+    .amb-terms{max-height:300px;overflow:auto;border:1px solid var(--amb-line);padding:16px;border-radius:10px;font-size:13px;line-height:1.65;color:#3e4858;background:#fbfcfd}
+    .amb-terms h3{margin:12px 0 5px;color:#1b2635}.amb-check{display:flex;align-items:flex-start;gap:9px;font-size:14px;margin:15px 0}.amb-check input{width:auto;margin-top:3px}
+    .amb-alert{display:none;padding:12px 14px;border-radius:8px;margin:12px 0;font-size:14px}.amb-alert.error{display:block;background:#fff0ef;color:#a52d23}.amb-alert.ok{display:block;background:#edfaee;color:#24632a}
+    .amb-share{display:flex;flex-wrap:wrap;gap:8px}.amb-share a{padding:9px 12px;border-radius:8px;background:#eef2f5;color:#1d2939;text-decoration:none;font-size:13px}
+    .amb-row{border-top:1px solid var(--amb-line);padding:13px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}.amb-row small{color:var(--amb-muted)}.amb-tag{font-size:12px;padding:4px 8px;background:#eef2f5;border-radius:20px}
+    .amb-qr{width:170px;height:170px;border:1px solid var(--amb-line);border-radius:10px;padding:7px;object-fit:contain}
+    .amb-two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.amb-hidden{display:none!important}.amb-foot{color:var(--amb-muted);font-size:12px;text-align:center;margin-top:24px}
+    @media(max-width:620px){.amb-hero,.amb-card{padding:20px}.amb-form-grid,.amb-two-col{grid-template-columns:1fr}.amb-form-grid .wide{grid-column:auto}.amb-link-row{flex-direction:column}.amb-head{margin-bottom:18px}}
+  </style>
+</head>
+<body>
+  <main class="amb-wrap">
+    <header class="amb-head"><a href="/" class="amb-brand">Lead<em>Wase</em></a><a href="/connexion.html" id="login-link">Connexion</a></header>
+    <section class="amb-hero">
+      <h1>Mon Espace Ambassadeur</h1>
+      <p>Recommandez LeadWase, gagnez une commission sur les abonnements confirmés et proposez vos vidéos promotionnelles. Ouvert à tous, avec ou sans carte LeadWase.</p>
+    </section>
+    <div id="notice" class="amb-alert"></div>
+    <section id="join" class="amb-card">
+      <h2>Rejoindre le programme</h2>
+      <p class="amb-sub">Créez un accès ambassadeur ou connectez-vous à votre compte LeadWase. Vous devez lire puis accepter le contrat avant d'obtenir un lien de parrainage.</p>
+      <div id="signup-fields" class="amb-form-grid">
+        <div><label for="full-name">Nom complet</label><input id="full-name" autocomplete="name" maxlength="120"></div>
+        <div><label for="email">Adresse email</label><input id="email" type="email" autocomplete="email" maxlength="160"></div>
+        <div class="wide"><label for="password">Mot de passe (8 caractères minimum)</label><input id="password" type="password" autocomplete="new-password" minlength="8"></div>
+      </div>
+      <div class="amb-form-grid">
+        <div><label for="region">Pays de résidence</label><select id="region"><option value="africa">Afrique / Mobile Money</option><option value="europe">Europe / virement bancaire</option></select></div>
+        <div id="mobile-field"><label for="payout-phone">Numéro Mobile Money</label><input id="payout-phone" type="tel" autocomplete="tel"></div>
+        <div id="bank-name-field" class="amb-hidden"><label for="bank-name">Nom de la banque</label><input id="bank-name" maxlength="100"></div>
+        <div id="bank-iban-field" class="amb-hidden"><label for="bank-iban">IBAN</label><input id="bank-iban" autocomplete="off" maxlength="34"></div>
+      </div>
+      <h3>Contrat d’ambassadeur — version 2026-12-12-v1</h3>
+      <div class="amb-terms" id="contract">
+        <p>Le programme est ouvert aux personnes majeures, clientes ou non de LeadWase. L’activation de l’espace et la génération du lien interviennent sept jours après l’acceptation. Le lien et le QR code sont personnels et ne peuvent être utilisés pour se parrainer soi-même.</p>
+        <h3>Rémunération du parrainage</h3>
+        <p>Après un premier abonnement payant confirmé et la période de sécurité de 14 jours, l’ambassadeur-client reçoit 1 000 FCFA par filleul et 10 % du montant mensuel payé tant que l’abonnement est actif. L’ambassadeur non-client reçoit 500 FCFA et 5 %. Les commissions récurrentes sont calculées sur le montant payé, réparti selon la durée souscrite. Les remboursements, paiements annulés et comptes déjà existants ne sont pas rémunérés.</p>
+        <h3>Retraits et contrôle</h3>
+        <p>Le seuil de retrait est de 1 000 FCFA. Les demandes sont vérifiées par LeadWase et réglées manuellement : Mobile Money pour l’Afrique, virement bancaire pour l’Europe. Les gains sont soumis à une période de validation de 14 jours, au contrôle d’identité et aux vérifications anti-fraude. LeadWase peut suspendre une commission en cas de fraude ou de litige, avec journalisation des opérations.</p>
+        <h3>Programme de clipping</h3>
+        <p>Une vidéo originale de 15 secondes à 3 minutes doit présenter fidèlement LeadWase, son nom ou logo et un appel à l’action. Elle est soumise à validation avant publication et doit rester publique sur TikTok, Instagram, Facebook ou YouTube avec des vues vérifiables. Le tarif standard est de 500 FCFA pour 1 000 vues validées, plafonné à 50 000 vues par vidéo (25 000 FCFA). Les vues suspectes, achetées ou non vérifiables ne sont pas rémunérées. Les vues sont contrôlées par LeadWase avant paiement.</p>
+        <h3>Engagements</h3>
+        <p>L’ambassadeur s’engage à respecter la loi, les règles des plateformes et les droits des tiers, à ne pas faire de promesses trompeuses et à signaler clairement ses contenus promotionnels. LeadWase peut modifier ou interrompre le programme pour l’avenir et traite les données nécessaires aux commissions, à la lutte contre la fraude et aux paiements conformément à sa politique de confidentialité. L’acceptation ci-dessous vaut accord à cette version du contrat.</p>
+      </div>
+      <label class="amb-check"><input id="accept-terms" type="checkbox"> J’ai lu et j’accepte le contrat d’ambassadeur.</label>
+      <button id="join-button" class="amb-btn green">Accepter le contrat et rejoindre</button>
+    </section>
+
+    <section id="space" class="amb-hidden">
+      <section id="waiting-card" class="amb-card amb-hidden">
+        <h2>Votre accès est en cours d’activation</h2>
+        <p class="amb-sub" id="waiting-message"></p>
+      </section>
+      <section id="dashboard-card" class="amb-card amb-hidden">
+        <h2>Votre lien de parrainage</h2>
+        <p class="amb-sub">Partagez ce lien ou son QR code. Une commission est créée uniquement après confirmation d’un abonnement payant.</p>
+        <div class="amb-two-col">
+          <div>
+            <label for="referral-link">Lien unique</label>
+            <div class="amb-link-row"><input id="referral-link" readonly><button id="copy-link" class="amb-btn green">Copier</button></div>
+            <div class="amb-share">
+              <a id="share-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+              <a id="share-facebook" target="_blank" rel="noopener">Facebook</a>
+              <a id="share-linkedin" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+          </div>
+          <div style="text-align:center"><img id="qr" class="amb-qr" alt="QR code de votre lien de parrainage"><div class="amb-sub">Scannez pour partager</div></div>
+        </div>
+        <h3>Messages prêts à partager</h3>
+        <div class="amb-row"><span id="message-whatsapp">Découvrez LeadWase avec mon lien : </span><button class="amb-btn light" data-copy-template="message-whatsapp">Copier</button></div>
+        <div class="amb-row"><span id="message-facebook">Avec LeadWase, partagez facilement vos coordonnées professionnelles. Découvrez la solution ici : </span><button class="amb-btn light" data-copy-template="message-facebook">Copier</button></div>
+        <div class="amb-row"><span id="message-linkedin">Je recommande LeadWase pour une présence professionnelle simple et connectée. En savoir plus : </span><button class="amb-btn light" data-copy-template="message-linkedin">Copier</button></div>
+        <div class="amb-grid" style="margin-top:22px">
+          <div class="amb-stat"><strong id="clicks">0</strong><span>Clics sur le lien</span></div>
+          <div class="amb-stat"><strong id="registrations">0</strong><span>Inscriptions attribuées</span></div>
+          <div class="amb-stat"><strong id="conversions">0</strong><span>Abonnements payants confirmés</span></div>
+          <div class="amb-stat"><strong id="total-earned">0 FCFA</strong><span>Total gagné / réglé</span></div>
+          <div class="amb-stat"><strong id="pending-total">0 FCFA</strong><span>En validation</span></div>
+          <div class="amb-stat"><strong id="available-total">0 FCFA</strong><span>Disponible au retrait</span></div>
+        </div>
+      </section>
+      <section id="payout-card" class="amb-card amb-hidden">
+        <h2>Demander un retrait</h2>
+        <p class="amb-sub">Versement traité manuellement par l’équipe LeadWase. Minimum : 1 000 FCFA.</p>
+        <div class="amb-form-grid">
+          <div id="payout-phone-field"><label for="payout-phone-update">Numéro Mobile Money</label><input id="payout-phone-update" type="tel"></div>
+          <div id="payout-bank-name-field"><label for="payout-bank-name-update">Nom de la banque</label><input id="payout-bank-name-update"></div>
+          <div id="payout-bank-iban-field"><label for="payout-bank-iban-update">IBAN</label><input id="payout-bank-iban-update"></div>
+        </div>
+        <button id="request-payout" class="amb-btn green">Demander le paiement</button>
+        <div id="payout-history" style="margin-top:14px"></div>
+        <div id="commission-history" style="margin-top:18px"></div>
+      </section>
+      <section id="clip-card" class="amb-card amb-hidden">
+        <h2>Programme de clipping</h2>
+        <p class="amb-sub">Soumettez d’abord votre vidéo pour validation. Publiez-la seulement après approbation, puis ajoutez le lien public. Tarif : 500 FCFA / 1 000 vues vérifiées, 50 000 vues maximum par vidéo.</p>
+        <div class="amb-form-grid">
+          <div><label for="clip-title">Titre de la vidéo</label><input id="clip-title" maxlength="120"></div>
+          <div><label for="clip-preview">Lien à valider</label><input id="clip-preview" type="url" placeholder="https://www.tiktok.com/..." maxlength="500"></div>
+        </div>
+        <button id="submit-clip" class="amb-btn">Soumettre à validation</button>
+        <div id="clip-list" style="margin-top:14px"></div>
+      </section>
+      <section class="amb-card">
+        <h2>Règles et questions fréquentes</h2>
+        <p class="amb-sub"><strong>Quand les gains sont-ils disponibles ?</strong> 14 jours après la confirmation du paiement du filleul ou la validation des vues. <strong>Qui est éligible ?</strong> Toute personne ayant accepté le contrat et passé le délai d’activation de 7 jours. <strong>Le filleul doit-il payer ?</strong> Oui, une inscription gratuite ne génère aucun gain. <strong>Comment le retrait est-il envoyé ?</strong> Par Mobile Money en Afrique ou virement bancaire en Europe, après vérification manuelle.</p>
+      </section>
+    </section>
+    <p class="amb-foot">LeadWase · <a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">Conditions générales</a></p>
+  </main>
+  <script type="module" src="/js/ambassador.js"></script>
+</body>
+</html>

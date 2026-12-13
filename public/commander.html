@@ -234,6 +234,14 @@ body{font-family:var(--sans)}
 
 <script src="js/feexpay-checkout.js"></script>
 <script>
+  const referralCodeFromUrl = new URLSearchParams(location.search).get('ref');
+  if (referralCodeFromUrl && /^[A-Fa-f0-9]{10}$/.test(referralCodeFromUrl)) {
+    localStorage.setItem('lwReferralCode', referralCodeFromUrl.toUpperCase());
+  }
+  if (!localStorage.getItem('lwAmbassadorBrowserId') && window.crypto?.randomUUID) {
+    localStorage.setItem('lwAmbassadorBrowserId', crypto.randomUUID());
+  }
+
   function selType(t) {
     document.getElementById('t-classic').classList.toggle('sel', t === 'classic');
     document.getElementById('t-b2b').classList.toggle('sel', t === 'b2b');
@@ -282,6 +290,8 @@ body{font-family:var(--sans)}
           phone:     document.getElementById('phone').value,
           email:     document.getElementById('email').value,
           address:   document.getElementById('address').value,
+          referralCode: localStorage.getItem('lwReferralCode') || '',
+          referralBrowserId: localStorage.getItem('lwAmbassadorBrowserId') || '',
         })
       });
       const d = await r.json();

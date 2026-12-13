@@ -1,9 +1,13 @@
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import PDFDocument from 'pdfkit';
 import crypto from 'crypto';
 import { limitOrReject } from '../../lib/rateLimit.js';
+import {
+  attributeReferral, createReferralCode, eligibleAt, findAmbassadorByCode,
+  releaseDueCommissions, syncPaidOrderReferrals, syncPaidSubscriptionRewards,
+} from '../../lib/ambassadorProgram.js';
 import { renderBio, bioToText } from '../../public/js/bio-sanitize.js';
 import { sanitizeTheme } from '../../public/js/theme.js';
 
@@ -1274,7 +1278,10 @@ async function runAutomations(req, res, leadwaseId) {
         followUps += r.followUps; emailsSent += r.emailsSent;
       } catch (e) { errors++; console.error('[automations] propriétaire', d.id, e.message); }
     }
-    return res.json({ success: true, owners: snap.size, followUps, emailsSent, errors });
+    const [ambassadorRewards, ambassadorSync, ambassadorReferrals] = await Promise.all([
+      releaseDueCommissions(), syncPaidSubscriptionRewards(), syncPaidOrderReferrals(),
+    ]);
+    return res.json({ success: true, owners: snap.size, followUps, emailsSent, errors, ambassadorRewards, ambassadorSync, ambassadorReferrals });
   }
 
   const { profile } = await verifyOwner(req, leadwaseId);
@@ -1442,6 +1449,202 @@ async function requestTeamQuote(req, res, leadwaseId) {
   res.json({ success: true });
 }
 
+async function verifyAmbassadorUser(req) {
+  const token = (req.headers.authorization || '').split('Bearer ')[1];
+  if (!token) throw new Error('Non autorisé');
+  try { return await getAuth().verifyIdToken(token); }
+  catch { throw new Error('Non autorisé'); }
+}
+
+async function findAmbassadorProfile(uid) {
+  const snap = await db.collection('profiles').where('firebaseUid', '==', uid).limit(1).get();
+  return snap.empty ? null : snap.docs[0].data();
+}
+
+async function ambassadorDashboard(req, res) {
+  const user = await verifyAmbassadorUser(req);
+  const ref = db.collection('ambassadors').doc(user.uid);
+  const ambassadorDoc = await ref.get();
+  if (!ambassadorDoc.exists) return res.json({ success: true, enrolled: false });
+  const ambassador = ambassadorDoc.data();
+  const [commissions, payouts, clips] = await Promise.all([
+    db.collection('ambassadorCommissions').where('ownerUid', '==', user.uid).limit(500).get(),
+    db.collection('ambassadorPayouts').where('ownerUid', '==', user.uid).limit(100).get(),
+    db.collection('ambassadorClips').where('ownerUid', '==', user.uid).limit(100).get(),
+  ]);
+  const commissionRows = commissions.docs.map(d => ({ id: d.id, ...d.data() }));
+  const totals = commissionRows.reduce((sum, item) => {
+    if (item.status === 'pending') sum.pending += Number(item.amount) || 0;
+    if (item.status === 'available') sum.available += Number(item.amount) || 0;
+    if (item.status !== 'void') sum.earned += Number(item.amount) || 0;
+    return sum;
+  }, { pending: 0, available: 0, earned: 0 });
+  const activeAt = eligibleAt(ambassador);
+  return res.json({
+    success: true,
+    enrolled: true,
+    ambassador: {
+      referralCode: ambassador.referralCode,
+      ambassadorType: ambassador.ambassadorType,
+      status: ambassador.status,
+      contractAcceptedAt: ambassador.contractAcceptedAt,
+      activeAt,
+      clicks: ambassador.clicks || 0,
+      registrations: ambassador.registrations || 0,
+      conversions: ambassador.conversions || 0,
+      region: ambassador.region || 'africa',
+      payoutPhone: ambassador.payoutPhone || '',
+      bankIban: ambassador.bankIban || '',
+      bankName: ambassador.bankName || '',
+    },
+    totals,
+    commissions: commissionRows.sort((a, b) => new Date(b.createdAt?._seconds ? b.createdAt._seconds * 1000 : b.createdAt) - new Date(a.createdAt?._seconds ? a.createdAt._seconds * 1000 : a.createdAt)).slice(0, 100),
+    payouts: payouts.docs.map(d => ({ id: d.id, ...d.data() })),
+    clips: clips.docs.map(d => ({ id: d.id, ...d.data() })),
+  });
+}
+
+async function acceptAmbassadorContract(req, res) {
+  const user = await verifyAmbassadorUser(req);
+  if (await limitOrReject(req, res, `ambassador-enroll:${user.uid}`, 5, 3600)) return;
+  if (req.body?.accepted !== true || req.body?.contractVersion !== '2026-12-12-v1') {
+    return res.status(400).json({ success: false, error: 'Le contrat doit être lu et accepté.' });
+  }
+  const ref = db.collection('ambassadors').doc(user.uid);
+  const existing = await ref.get();
+  if (existing.exists) return res.json({ success: true, alreadyEnrolled: true });
+
+  const profile = await findAmbassadorProfile(user.uid);
+  const referralCode = await createReferralCode();
+  const region = req.body.region === 'europe' ? 'europe' : 'africa';
+  const bankIban = String(req.body.bankIban || '').trim().replace(/\s+/g, '').toUpperCase().slice(0, 34);
+  const bankName = String(req.body.bankName || '').trim().slice(0, 100);
+  const payoutPhone = String(req.body.payoutPhone || '').trim().slice(0, 40);
+  const browserId = String(req.body.browserId || '').trim();
+  if (region === 'europe' && (!bankIban || !bankName)) {
+    return res.status(400).json({ success: false, error: 'Un IBAN et le nom de la banque sont requis pour les paiements en Europe.' });
+  }
+  if (region === 'europe' && !/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(bankIban)) {
+    return res.status(400).json({ success: false, error: 'Format IBAN invalide.' });
+  }
+  if (region !== 'europe' && !payoutPhone && !profile?.phone) {
+    return res.status(400).json({ success: false, error: 'Un numéro Mobile Money est requis.' });
+  }
+  const createdAt = new Date();
+  await ref.create({
+    ownerUid: user.uid,
+    email: String(profile?.email || user.email || '').trim().slice(0, 160),
+    phone: String(profile?.phone || payoutPhone).trim().slice(0, 40),
+    displayName: String(user.name || [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || '').trim().slice(0, 120),
+    ambassadorType: profile ? 'client' : 'non_client',
+    region, bankIban, bankName, payoutPhone,
+    referralCode, status: 'active', clicks: 0, registrations: 0, conversions: 0,
+    ...( /^[A-Za-z0-9-]{16,80}$/.test(browserId)
+      ? { browserIdHash: crypto.createHash('sha256').update(browserId).digest('hex') }
+      : {}),
+    contractAccepted: true, contractVersion: '2026-12-12-v1',
+    contractAcceptedAt: createdAt, createdAt, updatedAt: createdAt,
+  });
+  return res.json({ success: true, activeAt: new Date(createdAt.getTime() + 7 * 86400000) });
+}
+
+async function trackReferralClick(req, res, code) {
+  if (req.method !== 'POST') return res.status(405).end();
+  if (await limitOrReject(req, res, 'ambassador-click', 120, 3600)) return;
+  const ambassadorDoc = await findAmbassadorByCode(code);
+  if (!ambassadorDoc || ambassadorDoc.data().status !== 'active') {
+    return res.status(404).json({ success: false, error: 'Lien de parrainage invalide.' });
+  }
+  const activeAt = eligibleAt(ambassadorDoc.data());
+  if (!activeAt || activeAt > new Date()) return res.status(404).json({ success: false, error: 'Lien de parrainage indisponible.' });
+  await ambassadorDoc.ref.update({ clicks: FieldValue.increment(1), updatedAt: new Date() });
+  return res.json({ success: true });
+}
+
+async function requestAmbassadorPayout(req, res) {
+  const user = await verifyAmbassadorUser(req);
+  if (await limitOrReject(req, res, `ambassador-payout:${user.uid}`, 5, 86400)) return;
+  const ambassadorRef = db.collection('ambassadors').doc(user.uid);
+  const ambassadorDoc = await ambassadorRef.get();
+  if (!ambassadorDoc.exists || ambassadorDoc.data().status !== 'active') {
+    return res.status(403).json({ success: false, error: 'Espace ambassadeur inactif.' });
+  }
+  const ambassador = ambassadorDoc.data();
+  const payoutPhone = String(req.body?.payoutPhone || ambassador.payoutPhone || '').trim().slice(0, 40);
+  const bankIban = String(req.body?.bankIban || ambassador.bankIban || '').trim().replace(/\s+/g, '').toUpperCase().slice(0, 34);
+  const bankName = String(req.body?.bankName || ambassador.bankName || '').trim().slice(0, 100);
+  if (ambassador.region === 'europe' ? (!bankIban || !bankName) : !payoutPhone) {
+    return res.status(400).json({ success: false, error: 'Renseignez un moyen de paiement valide avant de demander un retrait.' });
+  }
+  if (ambassador.region === 'europe' && !/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(bankIban)) {
+    return res.status(400).json({ success: false, error: 'Format IBAN invalide.' });
+  }
+
+  const availableQuery = await db.collection('ambassadorCommissions')
+    .where('ownerUid', '==', user.uid).where('status', '==', 'available').limit(400).get();
+  if (!availableQuery.size) return res.status(400).json({ success: false, error: 'Aucun solde disponible au retrait.' });
+  const payoutRef = db.collection('ambassadorPayouts').doc();
+  const requestedAt = new Date();
+  let amount = 0;
+  await db.runTransaction(async tx => {
+    const docs = await Promise.all(availableQuery.docs.map(d => tx.get(d.ref)));
+    const available = docs.filter(d => d.exists && d.data().status === 'available');
+    amount = available.reduce((sum, d) => sum + (Number(d.data().amount) || 0), 0);
+    if (amount < 1000) throw new Error('Le seuil minimum de retrait est de 1 000 FCFA.');
+    const commissionIds = available.map(d => d.id);
+    tx.create(payoutRef, {
+      ownerUid: user.uid, amount, status: 'pending', commissionIds,
+      payoutMethod: ambassador.region === 'europe' ? 'bank_transfer' : 'mobile_money',
+      payoutPhone: ambassador.region === 'europe' ? '' : payoutPhone,
+      bankIban: ambassador.region === 'europe' ? bankIban : '',
+      bankName: ambassador.region === 'europe' ? bankName : '',
+      requestedAt,
+    });
+    for (const commission of available) {
+      tx.update(commission.ref, { status: 'requested', payoutId: payoutRef.id });
+    }
+    tx.update(ambassadorRef, { payoutPhone, bankIban, bankName, updatedAt: requestedAt });
+  });
+  return res.json({ success: true, payoutId: payoutRef.id, amount });
+}
+
+const CLIP_HOSTS = new Set(['tiktok.com', 'www.tiktok.com', 'instagram.com', 'www.instagram.com',
+  'facebook.com', 'www.facebook.com', 'youtube.com', 'www.youtube.com', 'youtu.be']);
+function isPublicVideoUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    return url.protocol === 'https:' && CLIP_HOSTS.has(url.hostname.toLowerCase());
+  } catch { return false; }
+}
+
+async function submitAmbassadorClip(req, res) {
+  const user = await verifyAmbassadorUser(req);
+  const ambassador = await db.collection('ambassadors').doc(user.uid).get();
+  if (!ambassador.exists || !eligibleAt(ambassador.data()) || eligibleAt(ambassador.data()) > new Date()) {
+    return res.status(403).json({ success: false, error: 'Votre espace ambassadeur n’est pas encore actif.' });
+  }
+  const url = String(req.body?.previewUrl || '').trim().slice(0, 500);
+  const title = String(req.body?.title || '').trim().slice(0, 120);
+  if (!isPublicVideoUrl(url) || !title) return res.status(400).json({ success: false, error: 'Un titre et un lien public TikTok, Instagram, Facebook ou YouTube sont requis.' });
+  const ref = await db.collection('ambassadorClips').add({
+    ownerUid: user.uid, title, previewUrl: url, status: 'pending_review',
+    submittedAt: new Date(), validatedViews: 0, paidViews: 0, ratePerThousand: 500, viewCap: 50000,
+  });
+  return res.json({ success: true, clipId: ref.id });
+}
+
+async function publishAmbassadorClip(req, res) {
+  const user = await verifyAmbassadorUser(req);
+  const clipRef = db.collection('ambassadorClips').doc(String(req.body?.clipId || ''));
+  const clip = await clipRef.get();
+  if (!clip.exists || clip.data().ownerUid !== user.uid) return res.status(404).json({ success: false, error: 'Vidéo introuvable.' });
+  if (clip.data().status !== 'approved') return res.status(400).json({ success: false, error: 'La vidéo doit être validée avant sa publication.' });
+  const publicUrl = String(req.body?.publicUrl || '').trim().slice(0, 500);
+  if (!isPublicVideoUrl(publicUrl)) return res.status(400).json({ success: false, error: 'Lien public non pris en charge.' });
+  await clipRef.update({ publicUrl, status: 'published', publishedAt: new Date() });
+  return res.json({ success: true });
+}
+
 const CRM_ROUTES = {
   'POST:upload-document':   uploadDocument,
   'GET:list-documents':     listDocuments,
@@ -1481,6 +1684,47 @@ export default async function handler(req, res) {
 
     // ── Routage des actions "prospects" (CRM) ───────────────────────────────
     const action = req.query.action;
+    if (action === 'referral-click') {
+      return trackReferralClick(req, res, rawId).catch(e => {
+        console.error('[ambassador/referral-click]', e);
+        if (!res.headersSent) res.status(500).json({ success: false, error: 'Erreur serveur' });
+      });
+    }
+    if (action === 'ambassador-dashboard' && req.method === 'GET') {
+      return ambassadorDashboard(req, res).catch(e => {
+        const code = e.message === 'Non autorisé' ? 401 : 500;
+        if (code === 500) console.error('[ambassador/dashboard]', e);
+        if (!res.headersSent) res.status(code).json({ success: false, error: code === 401 ? e.message : 'Erreur serveur' });
+      });
+    }
+    if (action === 'ambassador-accept' && req.method === 'POST') {
+      return acceptAmbassadorContract(req, res).catch(e => {
+        const code = e.message === 'Non autorisé' ? 401 : (e.message.startsWith('Un ') || e.message.startsWith('Le contrat')) ? 400 : 500;
+        if (code === 500) console.error('[ambassador/accept]', e);
+        if (!res.headersSent) res.status(code).json({ success: false, error: code === 500 ? 'Erreur serveur' : e.message });
+      });
+    }
+    if (action === 'ambassador-payout' && req.method === 'POST') {
+      return requestAmbassadorPayout(req, res).catch(e => {
+        const code = e.message === 'Non autorisé' ? 401 : e.message.startsWith('Le seuil') ? 400 : 500;
+        if (code === 500) console.error('[ambassador/payout]', e);
+        if (!res.headersSent) res.status(code).json({ success: false, error: code === 500 ? 'Erreur serveur' : e.message });
+      });
+    }
+    if (action === 'ambassador-clip' && req.method === 'POST') {
+      return submitAmbassadorClip(req, res).catch(e => {
+        const code = e.message === 'Non autorisé' ? 401 : 500;
+        if (code === 500) console.error('[ambassador/clip]', e);
+        if (!res.headersSent) res.status(code).json({ success: false, error: code === 500 ? 'Erreur serveur' : e.message });
+      });
+    }
+    if (action === 'ambassador-clip-publish' && req.method === 'POST') {
+      return publishAmbassadorClip(req, res).catch(e => {
+        const code = e.message === 'Non autorisé' ? 401 : 500;
+        if (code === 500) console.error('[ambassador/clip-publish]', e);
+        if (!res.headersSent) res.status(code).json({ success: false, error: code === 500 ? 'Erreur serveur' : e.message });
+      });
+    }
     if (action === 'capture-lead' && req.method === 'POST') {
       return captureLead(req, res, leadwaseId).catch(e => {
         console.error('[capture-lead]', e);

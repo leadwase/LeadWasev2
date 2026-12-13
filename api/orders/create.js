@@ -33,6 +33,8 @@ export default async function handler(req, res) {
     const quantity    = clean(body.quantity, 60);
     const description = clean(body.description, 2000);
     const subPlan     = clean(body.subPlan, 20);
+    const referralCode = clean(body.referralCode, 10).toUpperCase();
+    const referralBrowserId = clean(body.referralBrowserId, 80);
     const employees   = body.employees;
 
     // Validation des données requises
@@ -104,6 +106,8 @@ export default async function handler(req, res) {
 
     const orderRef = await db.collection('orders').add({
       cardType, firstName, lastName, jobTitle, company, phone, email, address,
+      ...( /^[A-F0-9]{10}$/.test(referralCode) ? { referralCode } : {}),
+      ...( /^[A-Za-z0-9-]{16,80}$/.test(referralBrowserId) ? { referralBrowserId } : {}),
       amount,
       status:    'pending',
       createdAt: new Date(),

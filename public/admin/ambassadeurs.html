@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ambassadeurs — Admin LeadWase</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .amb-admin-card{background:#fff;border:1px solid var(--gray5);border-radius:8px;margin-bottom:18px;overflow:hidden}
+    .amb-admin-card h2{font-size:17px;margin:0;padding:18px 22px;border-bottom:1px solid var(--gray5)}
+    .amb-admin-table{width:100%;border-collapse:collapse;min-width:800px}
+    .amb-admin-table th,.amb-admin-table td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--gray5);font-size:13px;vertical-align:middle}
+    .amb-admin-table th{color:var(--gray4);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+    .amb-admin-table a{color:var(--blue);overflow-wrap:anywhere}
+    .amb-actions{display:flex;flex-wrap:wrap;gap:6px}
+    .amb-admin-empty{padding:20px;color:var(--gray4)}
+    .amb-view-input{width:100px;padding:7px;border:1px solid var(--gray5);border-radius:4px}
+  </style>
+</head>
+<body>
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">Lead<em>Wase</em></div><div class="login-badge">Administration</div>
+    <div class="fl"><label>Email</label><input id="l-email" type="email" placeholder="contact@leadwase.com"></div>
+    <div class="fl"><label>Mot de passe</label><input id="l-pwd" type="password"></div>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">Accéder au dashboard</button><div class="login-err" id="login-err"></div>
+  </div>
+</div>
+<div id="app">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sb-logo"><div class="sb-logo-text">Lead<em>Wase</em></div><div class="sb-logo-sub">Administration</div></div>
+      <div class="sb-section">Principal</div>
+      <a class="sb-item" href="dashboard.html"><span class="ico">📊</span> Tableau de bord</a>
+      <a class="sb-item" href="commandes.html"><span class="ico">📦</span> Commandes</a>
+      <a class="sb-item" href="utilisateurs.html"><span class="ico">👤</span> Utilisateurs</a>
+      <div class="sb-section">Finances</div>
+      <a class="sb-item" href="paiements.html"><span class="ico">💳</span> Paiements</a>
+      <a class="sb-item active" href="ambassadeurs.html"><span class="ico">🤝</span> Ambassadeurs</a>
+      <a class="sb-item" href="abonnements.html"><span class="ico">🔄</span> Abonnements</a>
+      <div class="sb-bottom"><div class="sb-user" id="sb-user-email">—</div><button class="sb-logout" onclick="doLogout()">Déconnexion</button></div>
+    </aside>
+    <div class="main-wrap">
+      <div class="topbar"><div class="topbar-left"><span class="page-title">Programme Ambassadeur</span></div><button class="act-btn btn-view" id="refresh">Actualiser</button></div>
+      <div class="content">
+        <div class="amb-admin-card"><h2>Demandes de retrait — exécution manuelle</h2><div class="table-wrap"><table class="amb-admin-table"><thead><tr><th>Date</th><th>Ambassadeur</th><th>Montant</th><th>Destination</th><th>Statut</th><th>Action</th></tr></thead><tbody id="payouts"><tr><td colspan="6" class="amb-admin-empty">Chargement…</td></tr></tbody></table></div></div>
+        <div class="amb-admin-card"><h2>Vidéos de clipping — validation et vues</h2><div class="table-wrap"><table class="amb-admin-table"><thead><tr><th>Soumise</th><th>Ambassadeur</th><th>Vidéo</th><th>Statut</th><th>Vues vérifiées</th><th>Action</th></tr></thead><tbody id="clips"><tr><td colspan="6" class="amb-admin-empty">Chargement…</td></tr></tbody></table></div></div>
+        <div class="amb-admin-card"><h2>Ambassadeurs inscrits</h2><div class="table-wrap"><table class="amb-admin-table"><thead><tr><th>Nom / email</th><th>Profil</th><th>Code</th><th>Clics</th><th>Inscriptions</th><th>Conversions</th><th>Inscription</th></tr></thead><tbody id="ambassadors"><tr><td colspan="7" class="amb-admin-empty">Chargement…</td></tr></tbody></table></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { api, confirmDialog, fmtDateTime, fmtNum, initAuth, promptDialog, toast, esc } from './js/admin-shared.js';
+
+function emptyRow(cols, text) { return `<tr><td colspan="${cols}" class="amb-admin-empty">${esc(text)}</td></tr>`; }
+function ambassadorName(uid, people) {
+  const person = people.find(a => a.id === uid);
+  return person ? `${esc(person.displayName || 'Ambassadeur')}<br><small>${esc(person.email || '')}</small>` : esc(uid);
+}
+
+async function updatePayout(id, status) {
+  if (status === 'rejected' && !await confirmDialog('Refuser cette demande et remettre le solde à disposition ?', { okLabel: 'Refuser', danger: true })) return;
+  const paymentReference = status === 'paid' ? await promptDialog('Référence du virement ou Mobile Money (facultatif)') : '';
+  if (paymentReference === null) return;
+  const result = await api('payments?action=ambassador-payout', {
+    method: 'POST', body: JSON.stringify({ payoutId: id, status, paymentReference: paymentReference || '' }),
+  });
+  if (!result.success) throw new Error(result.error || 'Impossible de traiter le retrait.');
+  toast(status === 'paid' ? 'Retrait marqué comme payé.' : 'Demande refusée, solde libéré.');
+  await load();
+}
+
+async function moderateClip(id, decision) {
+  const adminNote = decision === 'reject' ? await promptDialog('Motif du refus') : '';
+  if (adminNote === null) return;
+  const result = await api('payments?action=ambassador-clip-review', {
+    method: 'POST', body: JSON.stringify({ clipId: id, decision, adminNote: adminNote || '' }),
+  });
+  if (!result.success) throw new Error(result.error || 'Impossible de modérer la vidéo.');
+  toast(decision === 'approve' ? 'Vidéo approuvée.' : 'Vidéo refusée.');
+  await load();
+}
+
+async function validateViews(id, priorViews) {
+  const raw = await promptDialog('Nombre total de vues publiques à valider (plafond rémunéré : 50 000)', { defaultValue: String(priorViews || 0) });
+  if (raw === null) return;
+  const views = Number(raw);
+  if (!Number.isSafeInteger(views) || views < 0) return toast('Indiquez un nombre entier positif.', 'error');
+  const result = await api('payments?action=ambassador-clip-views', {
+    method: 'POST', body: JSON.stringify({ clipId: id, views }),
+  });
+  if (!result.success) throw new Error(result.error || 'Impossible d’enregistrer les vues.');
+  toast(`${fmtNum(views)} vues validées · ${fmtNum(result.addedAmount)} FCFA ajoutés en attente.`);
+  await load();
+}
+
+async function load() {
+  const result = await api('payments?action=ambassador-data');
+  if (!result.success) throw new Error(result.error || 'Impossible de charger les données.');
+  const { ambassadors, payouts, clips } = result;
+  document.getElementById('payouts').innerHTML = payouts.length ? payouts.map(p => {
+    const destination = p.payoutMethod === 'bank_transfer'
+      ? `${esc(p.bankName || 'Banque')}<br><small>${esc(p.bankIban || '')}</small>`
+      : `Mobile Money<br><small>${esc(p.payoutPhone || '')}</small>`;
+    const actions = p.status === 'pending' ? `<button class="act-btn btn-done" data-paid="${esc(p.id)}">Marquer payé</button><button class="act-btn btn-delete" data-reject="${esc(p.id)}">Refuser</button>` : '';
+    return `<tr><td>${fmtDateTime(p.requestedAt)}</td><td>${ambassadorName(p.ownerUid, ambassadors)}</td><td><strong>${fmtNum(p.amount)} FCFA</strong></td><td>${destination}</td><td>${esc(p.status)}</td><td><div class="amb-actions">${actions}</div></td></tr>`;
+  }).join('') : emptyRow(6, 'Aucune demande de retrait.');
+  document.getElementById('clips').innerHTML = clips.length ? clips.map(c => {
+    const actions = c.status === 'pending_review'
+      ? `<button class="act-btn btn-done" data-approve="${esc(c.id)}">Approuver</button><button class="act-btn btn-delete" data-deny="${esc(c.id)}">Refuser</button>`
+      : ['published','approved'].includes(c.status)
+        ? `<button class="act-btn btn-view" data-views="${esc(c.id)}" data-prior="${Number(c.validatedViews || 0)}">Valider vues</button>` : '';
+    return `<tr><td>${fmtDateTime(c.submittedAt)}</td><td>${ambassadorName(c.ownerUid, ambassadors)}</td><td><strong>${esc(c.title)}</strong><br><a href="${esc(c.publicUrl || c.previewUrl)}" target="_blank" rel="noopener">Ouvrir la vidéo</a><br><small>Plafond 50 000 vues · 500 FCFA / 1 000</small></td><td>${esc(c.status)}</td><td>${fmtNum(c.validatedViews || 0)} · ${fmtNum(c.earnedAmount || 0)} FCFA</td><td><div class="amb-actions">${actions}</div></td></tr>`;
+  }).join('') : emptyRow(6, 'Aucune vidéo soumise.');
+  document.getElementById('ambassadors').innerHTML = ambassadors.length ? ambassadors.map(a => `<tr><td>${esc(a.displayName || '—')}<br><small>${esc(a.email || '')}</small></td><td>${a.ambassadorType === 'client' ? 'Client' : 'Non-client'} · ${esc(a.region || '')}</td><td><code>${esc(a.referralCode || '')}</code></td><td>${fmtNum(a.clicks || 0)}</td><td>${fmtNum(a.registrations || 0)}</td><td>${fmtNum(a.conversions || 0)}</td><td>${fmtDateTime(a.contractAcceptedAt)}</td></tr>`).join('') : emptyRow(7, 'Aucun ambassadeur inscrit.');
+
+  document.querySelectorAll('[data-paid]').forEach(button => button.onclick = () => updatePayout(button.dataset.paid, 'paid').catch(e => toast(e.message, 'error')));
+  document.querySelectorAll('[data-reject]').forEach(button => button.onclick = () => updatePayout(button.dataset.reject, 'rejected').catch(e => toast(e.message, 'error')));
+  document.querySelectorAll('[data-approve]').forEach(button => button.onclick = () => moderateClip(button.dataset.approve, 'approve').catch(e => toast(e.message, 'error')));
+  document.querySelectorAll('[data-deny]').forEach(button => button.onclick = () => moderateClip(button.dataset.deny, 'reject').catch(e => toast(e.message, 'error')));
+  document.querySelectorAll('[data-views]').forEach(button => button.onclick = () => validateViews(button.dataset.views, button.dataset.prior).catch(e => toast(e.message, 'error')));
+}
+
+document.getElementById('refresh').addEventListener('click', () => load().catch(e => toast(e.message, 'error')));
+initAuth(() => load().catch(e => toast(e.message, 'error')));
+</script>
+</body>
+</html>

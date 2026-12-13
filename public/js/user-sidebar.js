@@ -55,6 +55,7 @@ export function renderUserSidebar({ lwId, plan, isTeamOwner, user }) {
     <div class="sidebar-section-label">Principal</div>
     ${item('dashboard',   'dashboard.html',   '👤', 'Mon profil')}
     ${item('identifiants','identifiants.html','🔑', 'Identifiants')}
+    ${item('ambassadeur', 'ambassadeur.html', '🤝', 'Mon Espace Ambassadeur')}
     ${isBusiness   ? item('prospects', 'prospects.html', '📇', 'Mes Prospects') : ''}
     ${isTeamOwner  ? item('equipe',    'equipe.html',    '👥', 'Mon équipe')    : ''}
     ${isPro        ? item('analytics', 'analytics.html', '📊', 'Analytics')     : ''}

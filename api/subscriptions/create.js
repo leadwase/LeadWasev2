@@ -1,6 +1,7 @@
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore }                  from 'firebase-admin/firestore';
 import { limitOrReject }                 from '../../lib/rateLimit.js';
+import { attributeReferral }             from '../../lib/ambassadorProgram.js';
 
 if (!getApps().length) {
   initializeApp({ credential: cert({
@@ -37,6 +38,23 @@ export default async function handler(req, res) {
     const profSnap = await db.collection('profiles').where('firebaseUid', '==', user.uid).limit(1).get();
     const profileDoc = profSnap.empty ? null : profSnap.docs[0];
     const profile = profileDoc ? profileDoc.data() : {};
+
+    const referralCode = String(body.referralCode || '').trim().toUpperCase();
+    const referralBrowserId = String(body.referralBrowserId || '').trim();
+    if (/^[A-F0-9]{10}$/.test(referralCode) && profileDoc) {
+      try {
+        await attributeReferral({
+          uid: user.uid,
+          code: referralCode,
+          email: profile.email || user.email,
+          phone: profile.phone || '',
+          browserId: referralBrowserId,
+          profileId: profileDoc.id,
+        });
+      } catch (e) {
+        console.error('[ambassador-referral] subscription attribution failed:', e.message);
+      }
+    }
 
     // Un compte employé ne souscrit pas : l'abonnement de l'équipe est géré par le chef d'équipe.
     if (profile.parentLeadwaseId) {
@@ -77,7 +95,10 @@ export default async function handler(req, res) {
 
     // Le paiement proprement dit (choix Mobile Money / carte) se fait ensuite
     // côté client via POST /api/webhook/payment?action=initiate avec ce paymentId.
-    res.json({ success: true, paymentId: payRef.id, subscriptionId: subRef.id, amount, scope: isTeam ? 'team' : 'individual' });
+    res.json({
+      success: true, paymentId: payRef.id, subscriptionId: subRef.id, amount,
+      scope: isTeam ? 'team' : 'individual',
+    });
 
   } catch (e) {
     const code = e.message === 'Non autorisé' ? 401 : 500;

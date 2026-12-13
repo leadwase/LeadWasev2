@@ -229,6 +229,10 @@ import { doc, getDoc, collection, query, where, getDocs, limit }  from "https://
 
 // ── État global ──────────────────────────────────────────────────────────────
 let currentUser   = null;   // utilisateur Firebase Auth (ou null)
+const referralPayload = () => ({
+  referralCode: localStorage.getItem('lwReferralCode') || '',
+  referralBrowserId: localStorage.getItem('lwAmbassadorBrowserId') || '',
+});
 let userHasCarte  = false;  // true si au moins une commande paid trouvée
 
 // ── Références DOM ────────────────────────────────────────────────────────────
@@ -267,7 +271,7 @@ window.subscribeTeam = async plan => {
     const r = await fetch('/api/subscriptions/create', {
       method:  'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-      body:    JSON.stringify({ plan, scope: 'team' }),
+      body:    JSON.stringify({ plan, scope: 'team', ...referralPayload() }),
     });
     const d = await r.json();
     if (d.success && d.paymentId) {
@@ -487,7 +491,7 @@ window.subscribe = async plan => {
     const r = await fetch('/api/subscriptions/create', {
       method:  'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-      body:    JSON.stringify({ plan, duration: selectedDuration[plan] }),
+      body:    JSON.stringify({ plan, duration: selectedDuration[plan], ...referralPayload() }),
     });
     const d = await r.json();
 
