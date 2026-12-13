@@ -32,12 +32,23 @@
     .amb-row{border-top:1px solid var(--amb-line);padding:13px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}.amb-row small{color:var(--amb-muted)}.amb-tag{font-size:12px;padding:4px 8px;background:#eef2f5;border-radius:20px}
     .amb-qr{width:170px;height:170px;border:1px solid var(--amb-line);border-radius:10px;padding:7px;object-fit:contain}
     .amb-two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.amb-hidden{display:none!important}.amb-foot{color:var(--amb-muted);font-size:12px;text-align:center;margin-top:24px}
-    @media(max-width:620px){.amb-hero,.amb-card{padding:20px}.amb-form-grid,.amb-two-col{grid-template-columns:1fr}.amb-form-grid .wide{grid-column:auto}.amb-link-row{flex-direction:column}.amb-head{margin-bottom:18px}}
+    .amb-bottom-nav{display:none}
+    .amb-faq-card{scroll-margin-top:90px}
+    @media(max-width:900px){
+      body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+      .amb-bottom-nav{position:fixed;z-index:110;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--amb-line);box-shadow:0 -5px 20px #15233b12}
+      .amb-bottom-nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;color:#596579;text-decoration:none;font-size:10px;font-weight:650;border-radius:8px}
+      .amb-bottom-nav a span:first-child{font-size:17px;line-height:1}
+      .amb-bottom-nav a[aria-current="location"]{color:#176b2b;background:#eef9ef}
+      .amb-bottom-nav a[aria-disabled="true"]{opacity:.42}
+      .footer{padding-bottom:30px}
+    }
+    @media(max-width:620px){.amb-hero,.amb-card{padding:20px}.amb-form-grid,.amb-two-col{grid-template-columns:1fr}.amb-form-grid .wide{grid-column:auto}.amb-link-row{flex-direction:column}}
   </style>
 </head>
 <body>
+  <div id="site-header"></div>
   <main class="amb-wrap">
-    <header class="amb-head"><a href="/" class="amb-brand">Lead<em>Wase</em></a><a href="/connexion.html" id="login-link">Connexion</a></header>
     <section class="amb-hero">
       <h1>Mon Espace Ambassadeur</h1>
       <p>Recommandez LeadWase, gagnez une commission sur les abonnements confirmés et proposez vos vidéos promotionnelles. Ouvert à tous, avec ou sans carte LeadWase.</p>
@@ -128,13 +139,22 @@
         <button id="submit-clip" class="amb-btn">Soumettre à validation</button>
         <div id="clip-list" style="margin-top:14px"></div>
       </section>
-      <section class="amb-card">
+      <section class="amb-card amb-faq-card" id="faq-card">
         <h2>Règles et questions fréquentes</h2>
         <p class="amb-sub"><strong>Quand les gains sont-ils disponibles ?</strong> 14 jours après la confirmation du paiement du filleul ou la validation des vues. <strong>Qui est éligible ?</strong> Toute personne ayant accepté le contrat et passé le délai d’activation de 7 jours. <strong>Le filleul doit-il payer ?</strong> Oui, une inscription gratuite ne génère aucun gain. <strong>Comment le retrait est-il envoyé ?</strong> Par Mobile Money en Afrique ou virement bancaire en Europe, après vérification manuelle.</p>
       </section>
     </section>
     <p class="amb-foot">LeadWase · <a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">Conditions générales</a></p>
   </main>
+  <div id="site-footer"></div>
+  <nav class="amb-bottom-nav amb-hidden" id="amb-bottom-nav" aria-label="Navigation ambassadeur">
+    <a href="#dashboard-card" data-section="dashboard-card"><span aria-hidden="true">🏠</span><span>Espace</span></a>
+    <a href="#referral-link" data-section="dashboard-card"><span aria-hidden="true">🔗</span><span>Partager</span></a>
+    <a href="#clip-card" data-section="clip-card"><span aria-hidden="true">🎬</span><span>Clipping</span></a>
+    <a href="#payout-card" data-section="payout-card"><span aria-hidden="true">💸</span><span>Retraits</span></a>
+    <a href="#faq-card" data-section="faq-card"><span aria-hidden="true">❔</span><span>Règles</span></a>
+  </nav>
+  <script type="module" src="/js/include-layout.js"></script>
   <script type="module" src="/js/ambassador.js"></script>
 </body>
 </html>

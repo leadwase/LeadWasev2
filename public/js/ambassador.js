@@ -143,6 +143,7 @@ function renderDashboard(data) {
   const ambassador = data.ambassador;
   const activeAt = dateValue(ambassador.activeAt);
   if (!activeAt || activeAt > new Date()) {
+    $('amb-bottom-nav').classList.add('amb-hidden');
     $('waiting-card').classList.remove('amb-hidden');
     $('dashboard-card').classList.add('amb-hidden');
     $('payout-card').classList.add('amb-hidden');
@@ -151,6 +152,7 @@ function renderDashboard(data) {
     return;
   }
   $('waiting-card').classList.add('amb-hidden');
+  $('amb-bottom-nav').classList.remove('amb-hidden');
   $('dashboard-card').classList.remove('amb-hidden');
   $('payout-card').classList.remove('amb-hidden');
   $('clip-card').classList.remove('amb-hidden');
@@ -184,7 +186,7 @@ async function loadDashboard() {
       $('space').classList.add('amb-hidden');
       $('join').classList.remove('amb-hidden');
       $('signup-fields').classList.add('amb-hidden');
-      $('login-link').textContent = 'Connecté';
+      $('amb-bottom-nav').classList.add('amb-hidden');
     }
   } catch (error) {
     notice(error.message || 'Impossible de charger votre espace ambassadeur.');
@@ -203,6 +205,11 @@ document.querySelectorAll('[data-copy-template]').forEach(button => button.addEv
     await navigator.clipboard.writeText($(button.dataset.copyTemplate).textContent);
     notice('Message copié.', 'ok');
   } catch { notice('Copie impossible dans ce navigateur.'); }
+}));
+
+document.querySelectorAll('.amb-bottom-nav a').forEach(link => link.addEventListener('click', () => {
+  document.querySelectorAll('.amb-bottom-nav a').forEach(item => item.removeAttribute('aria-current'));
+  link.setAttribute('aria-current', 'location');
 }));
 
 $('request-payout').addEventListener('click', async () => {
@@ -239,11 +246,10 @@ onAuthStateChanged(auth, user => {
   currentUser = user;
   if (user) {
     $('signup-fields').classList.add('amb-hidden');
-    $('login-link').textContent = 'Connecté';
     loadDashboard();
   } else {
     $('signup-fields').classList.remove('amb-hidden');
-    $('login-link').textContent = 'Connexion client';
+    $('amb-bottom-nav').classList.add('amb-hidden');
   }
 });
 setInterval(() => { if (currentUser && currentData) loadDashboard(); }, 30000);
