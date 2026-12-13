@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    app-pro.css — habillage professionnel de l'espace client
-   (Mon profil, Identifiants, Mes Prospects, Mon équipe, Analytics)
+   (Mon profil, Identifiants, Mes Prospects, Mon équipe, Analytics, Ambassadeur)
    Chargé APRÈS app-dashboard.css et les CSS de page : il ne change aucune structure,
    seulement la typographie, les surfaces, les espacements et les composants.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -23,7 +23,7 @@ body { font-family: var(--serif); background: var(--pro-bg); color: var(--pro-in
 button, input, select, textarea { font-family: inherit; }
 
 /* ── Sidebar ───────────────────────────────────────────────────────────── */
-.sidebar { background: #0b1210; border-right: 1px solid rgba(255,255,255,.05); }
+.sidebar { width: var(--sidebar-w); height: 100vh; height: 100dvh; box-sizing: border-box; background: #0b1210; border-right: 1px solid rgba(255,255,255,.05); }
 .sidebar-logo { padding: 24px 22px 18px; border-bottom: 1px solid rgba(255,255,255,.06); }
 .brand { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
 .sub { font-size: 11px; letter-spacing: .08em; color: #7b8a83; margin-top: 3px; }
@@ -33,14 +33,30 @@ button, input, select, textarea { font-family: inherit; }
 .sidebar-user-plan { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #4ade80; }
 .sidebar-nav { padding: 10px 14px; }
 .sidebar-section-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #6b7a73; padding: 16px 12px 6px; }
-.sidebar-item { border-left: none; border-radius: 10px; margin-bottom: 2px; padding: 10px 12px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.72); gap: 10px; }
+.sidebar-item { min-height: 42px; box-sizing: border-box; border-left: none; border-radius: 10px; margin-bottom: 2px; padding: 10px 12px; font-size: 14px; line-height: 1.4; font-weight: 500; color: rgba(255,255,255,.72); gap: 10px; }
 .sidebar-item:hover { background: rgba(255,255,255,.06); color: #fff; }
 .sidebar-item.active { background: rgba(34,197,94,.14); color: #fff; box-shadow: inset 3px 0 0 #22c55e; }
-.s-icon { width: 20px; font-size: 16px; text-align: center; }
+.s-icon { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 20px; color: currentColor; }
+.s-icon svg { display: block; width: 20px; height: 20px; }
 .sidebar-footer { padding: 16px 18px; border-top: 1px solid rgba(255,255,255,.06); }
 .sidebar-logout { padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 500; border-color: rgba(255,255,255,.14); color: rgba(255,255,255,.65); }
 .sidebar-logout:hover { background: rgba(255,255,255,.06); }
 .topbar { background: #0b1210; }
+.user-bottom-icon { display: flex; align-items: center; justify-content: center; color: currentColor; }
+.user-bottom-icon svg { display: block; width: 20px; height: 20px; }
+.user-bottom-item { font-family: var(--serif); }
+
+@media (max-width: 800px) {
+  .sidebar { width: min(288px, 86vw); height: calc(100vh - 52px); height: calc(100dvh - 52px); top: 52px; bottom: 0; z-index: 150; }
+  .sidebar-logo { display: none; }
+  .sidebar-user { padding: 18px 20px; }
+  .sidebar-user-name { font-size: 14px; }
+  .sidebar-nav { padding: 10px 14px; overflow-y: auto; }
+  .sidebar-section-label { padding: 14px 12px 6px; font-size: 10px; }
+  .sidebar-item { min-height: 46px; padding: 11px 12px; font-size: 14px; }
+  .sidebar-footer { padding: 14px 18px max(16px, env(safe-area-inset-bottom)); }
+  .sidebar-logout { min-height: 42px; }
+}
 
 /* ── Contenu ───────────────────────────────────────────────────────────── */
 .app-content { display: block; min-width: 0; }

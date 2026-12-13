@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/app-dashboard.css">
+  <link rel="stylesheet" href="/css/app-pro.css">
   <style>
     :root{--amb-green:#6ed62a;--amb-ink:#111827;--amb-muted:#687386;--amb-line:#e6e9ef}
     body{background:#f7f8fa;color:var(--amb-ink);font-family:Inter,Arial,sans-serif}
@@ -44,7 +45,8 @@
       body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
       body.amb-client-layout #site-header{display:none}
       body.amb-client-layout .topbar{display:flex}
-      body.amb-client-layout .amb-client-sidebar{top:52px;transform:translateX(-100%)}
+      body.amb-client-layout .amb-client-sidebar{top:52px;width:min(288px,86vw);transform:translateX(-100%)}
+      body.amb-client-layout .amb-client-sidebar .sidebar-logo{display:none}
       body.amb-client-layout .amb-client-sidebar.open{transform:translateX(0)}
       body.amb-client-layout .amb-wrap{width:calc(100% - 32px);margin:24px auto 72px}
       body.amb-client-layout .amb-client-sidebar{z-index:250}
