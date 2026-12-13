@@ -69,6 +69,34 @@ export function renderUserSidebar({ lwId, plan, isTeamOwner, user }) {
     ${item('', 'confidentialite.html', '🔒', 'Confidentialité', true)}
   `;
 
+  const contextEntry = isTeamOwner
+    ? { href: 'equipe.html', icon: '👥', label: 'Équipe', active: page === 'equipe' }
+    : isBusiness
+      ? { href: 'prospects.html', icon: '📇', label: 'Prospects', active: page === 'prospects' }
+      : isPro
+        ? { href: 'analytics.html', icon: '📊', label: 'Analytics', active: page === 'analytics' }
+        : { href: 'commander.html', icon: '🛒', label: 'Carte', active: page === 'commander' };
+  const bottomEntry = (href, icon, label, active = false) => `
+    <a class="user-bottom-item${active ? ' active' : ''}" href="${esc(href)}"${active ? ' aria-current="page"' : ''}>
+      <span class="user-bottom-icon" aria-hidden="true">${icon}</span><span>${label}</span>
+    </a>`;
+  let bottomNav = document.getElementById('user-bottom-nav');
+  if (!bottomNav) {
+    bottomNav = document.createElement('nav');
+    bottomNav.id = 'user-bottom-nav';
+    bottomNav.className = 'user-bottom-nav';
+    bottomNav.setAttribute('aria-label', 'Navigation principale');
+    document.body.appendChild(bottomNav);
+  }
+  document.body.classList.add('has-user-bottom-nav');
+  bottomNav.innerHTML = [
+    bottomEntry('dashboard.html', '👤', 'Profil', page === 'dashboard'),
+    bottomEntry('identifiants.html', '🔑', 'Identifiants', page === 'identifiants'),
+    bottomEntry('ambassadeur.html', '🤝', 'Ambassadeur', page === 'ambassadeur'),
+    bottomEntry(contextEntry.href, contextEntry.icon, contextEntry.label, contextEntry.active),
+    bottomEntry('offres.html', up.icon, 'Offres', page === 'offres'),
+  ].join('');
+
   // Mobile : referme le menu après un clic sur un lien.
   nav.querySelectorAll('.sidebar-item').forEach(a =>
     a.addEventListener('click', () => { if (window.innerWidth <= 800 && window.closeSidebar) window.closeSidebar(); }));
